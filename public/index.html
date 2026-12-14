@@ -37,7 +37,7 @@
     <span id="curtainLabel"></span>
   </div>
 
-  <!-- Minimalist Ambient Backdrop (subtle warm tone + faint paper texture only) -->
+  <!-- Minimalist Ambient Backdrop -->
   <div class="akhada-bg" id="akhadaBg" aria-hidden="true">
     <div class="bg-grain"></div>
   </div>
@@ -114,39 +114,12 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 0: HOME (SHAREERA HUB + 3D STAGE) ==================== -->
+  <!-- ==================== VIEW 0: HOME (3-COLUMN DESKTOP COCKPIT + SEAMLESS 3D CENTER) ==================== -->
   <main id="homeView" class="realm-view active-view">
     <section class="home-shell container">
-      <div class="home-grid">
-        <!-- Left / Centerpiece: Reserved 3D Revolving Physique Stage (Phase 2) -->
-        <div class="physique-stage-card" id="physiqueStageHost">
-          <div class="physique-stage-top">
-            <span class="kicker-quiet">Shareera • Interactive Atlas</span>
-            <span class="physique-gender-pill" id="homeGenderBadge">Male Model</span>
-          </div>
-
-          <div class="physique-canvas-mount" id="physiqueCanvasMount">
-            <!-- Faint Desi Mandala Floor Halo behind 3D model -->
-            <svg class="stage-mandala" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-              <circle cx="180" cy="180" r="158" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9" />
-              <circle cx="180" cy="180" r="124" stroke="currentColor" stroke-width="0.9" />
-              <circle cx="180" cy="180" r="88" stroke="currentColor" stroke-width="0.8" stroke-dasharray="5 8" />
-            </svg>
-            <div class="stage-placeholder" id="physiquePlaceholder">
-              <img src="./logo.svg" alt="" class="stage-placeholder-emblem" />
-              <p class="stage-placeholder-title">3D Physique Stage Ready</p>
-              <small>Revolving interactive anatomy loads here in Phase 2. Tap any muscle to inspect form cues &amp; log sets.</small>
-            </div>
-          </div>
-
-          <div class="physique-stage-foot">
-            <span class="muted">Drag to orbit • Tap any muscle</span>
-            <button type="button" class="text-action-btn" id="homeOpenVyayamBtn">Go to Vyayam ›</button>
-          </div>
-        </div>
-
-        <!-- Right Column: Calm Daily Rings + 1-Tap Actions -->
-        <div class="home-side-stack">
+      <div class="home-grid home-cockpit">
+        <!-- LEFT RAIL: Daily Balance Rings + Today's Discipline -->
+        <aside class="home-rail home-rail-left">
           <div class="minimal-card home-rings-card">
             <div class="minimal-card-head">
               <div>
@@ -198,38 +171,12 @@
             </div>
           </div>
 
-          <!-- 1-Tap Quick Actions -->
-          <div class="minimal-card home-actions-card">
-            <span class="kicker-quiet">Quick Log</span>
-            <div class="home-quick-grid">
-              <button type="button" class="quick-tile" id="homeQuickWorkoutBtn">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>Log Workout</strong>
-                  <small>Sets, reps or AI posture</small>
-                </div>
-              </button>
-              <button type="button" class="quick-tile" id="homeQuickMealBtn">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>Log Meal</strong>
-                  <small>Search Indian &amp; global foods</small>
-                </div>
-              </button>
-              <button type="button" class="quick-tile quick-tile-water" id="homeQuickWaterBtn" data-quick-water="250">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>+250 ml Jal</strong>
-                  <small id="homeWaterQuickSub">Tap to add a glass</small>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quiet Today Activity Pulse -->
           <div class="minimal-card home-pulse-card">
             <div class="minimal-card-head">
-              <span class="kicker-quiet">Today's Discipline</span>
+              <div>
+                <span class="kicker-quiet">Today's Discipline</span>
+                <h2 class="minimal-title">Daily Pulse</h2>
+              </div>
               <button type="button" class="text-action-btn" id="homeOpenAharBtn">View Ahar ›</button>
             </div>
             <div class="home-pulse-stats">
@@ -249,50 +196,134 @@
               </div>
             </div>
           </div>
+        </aside>
+
+        <!-- CENTERPIECE: Seamless Frameless 3D Revolving Shareera Stage -->
+        <div class="physique-stage-card physique-stage-seamless" id="physiqueStageHost">
+          <div class="physique-stage-top">
+            <span class="kicker-quiet stage-kicker-label">Shareera • Atlas</span>
+            <span class="physique-gender-pill" id="homeGenderBadge">Male Model</span>
+          </div>
+
+          <div class="physique-canvas-mount" id="physiqueCanvasMount">
+            <svg class="stage-mandala" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+              <circle cx="180" cy="180" r="158" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9" />
+              <circle cx="180" cy="180" r="124" stroke="currentColor" stroke-width="0.9" />
+              <circle cx="180" cy="180" r="88" stroke="currentColor" stroke-width="0.8" stroke-dasharray="5 8" />
+            </svg>
+            <div class="stage-placeholder" id="physiquePlaceholder">
+              <img src="./logo.svg" alt="" class="stage-placeholder-emblem" />
+              <p class="stage-placeholder-title">3D Physique Stage Ready</p>
+              <small>Revolving interactive anatomy loads here. Tap any muscle to inspect form cues &amp; log sets.</small>
+            </div>
+          </div>
+
+          <div class="physique-stage-foot">
+            <span class="muted">Drag to orbit • Tap any muscle</span>
+            <button type="button" class="text-action-btn" id="homeOpenVyayamBtn">Go to Vyayam ›</button>
+          </div>
         </div>
+
+        <!-- RIGHT RAIL: 1-Tap Quick Actions + Live 7-Day Shareera Muscle Focus -->
+        <aside class="home-rail home-rail-right">
+          <div class="minimal-card home-actions-card">
+            <div class="minimal-card-head" style="margin-bottom:10px;">
+              <div>
+                <span class="kicker-quiet">Quick Log</span>
+                <h2 class="minimal-title">Log in One Tap</h2>
+              </div>
+            </div>
+            <div class="home-quick-grid">
+              <button type="button" class="quick-tile" id="homeQuickWorkoutBtn">
+                <span class="quick-tile-icon">+</span>
+                <div>
+                  <strong>Log Workout</strong>
+                  <small>Sets, reps, Akhada or sports</small>
+                </div>
+              </button>
+              <button type="button" class="quick-tile" id="homeQuickMealBtn">
+                <span class="quick-tile-icon">+</span>
+                <div>
+                  <strong>Log Meal</strong>
+                  <small>Indian IFCT &amp; global foods</small>
+                </div>
+              </button>
+              <button type="button" class="quick-tile quick-tile-water" id="homeQuickWaterBtn" data-quick-water="250">
+                <span class="quick-tile-icon">+</span>
+                <div>
+                  <strong>+250 ml Jal</strong>
+                  <small id="homeWaterQuickSub">Tap to add a glass</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="minimal-card home-focus-card" id="homeShareeraFocusCard">
+            <div class="minimal-card-head" style="margin-bottom:12px;">
+              <div>
+                <span class="kicker-quiet">7-Day Volume</span>
+                <h2 class="minimal-title">Shareera Focus</h2>
+              </div>
+              <span class="streak-pill" id="homeFocusTrainedBadge">0 / 14</span>
+            </div>
+
+            <div class="focus-bars-list" id="homeFocusBars"></div>
+
+            <div class="focus-missed-wrap" id="homeFocusMissedWrap">
+              <span class="focus-sub-label">Needs Attention (Tap to inspect)</span>
+              <div class="focus-missed-chips" id="homeFocusMissedChips"></div>
+            </div>
+
+            <div class="focus-card-foot">
+              <button type="button" class="text-action-btn" id="homeOpenGraphsLink">Open Sadhana &amp; Bala Graphs ›</button>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   </main>
 
-  <!-- ==================== VIEW 1: VYAYAM (CLEAN TRAINING VIEW) ==================== -->
+  <!-- ==================== VIEW 1: VYAYAM (2-COLUMN LAPTOP WORKSPACE) ==================== -->
   <main id="vyayamView" class="realm-view" hidden>
-    <section class="dash-section container">
-      <div class="today-card vyayam-status-card">
-        <div class="today-card-head">
-          <div>
-            <span class="angle-badge">Vyayam • Training</span>
-            <h2 class="card-display-title">Today's Training</h2>
+    <section class="dash-section vyayam-desktop-grid container">
+      <div class="vyayam-col-left">
+        <div class="today-card vyayam-status-card">
+          <div class="today-card-head">
+            <div>
+              <span class="angle-badge">Vyayam • Training</span>
+              <h2 class="card-display-title">Today's Training</h2>
+            </div>
+            <span class="streak-pill" id="vyStreakPill">0d Streak</span>
           </div>
-          <span class="streak-pill" id="vyStreakPill">0d Streak</span>
+
+          <div class="log-kpi-strip" id="vyTodayKpis"></div>
+
+          <div class="dash-hydration-strip" id="vyHydrationStrip">
+            <div class="dash-hydro-info">
+              <span>Jal</span>
+              <strong id="vyWaterText">0 / 3000 ml</strong>
+            </div>
+            <div class="dash-hydro-track"><i id="vyWaterFill" style="width:0%"></i></div>
+            <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
+          </div>
+
+          <div class="today-actions">
+            <button type="button" class="btn btn-primary" id="openQuickLogBtn">+ Log Set</button>
+            <button type="button" class="btn btn-haldi" id="openWorkoutBuilderBtn">My Workouts</button>
+            <button type="button" class="btn btn-ghost" id="openExercisePickerBtn">AI Posture</button>
+          </div>
         </div>
 
-        <div class="log-kpi-strip" id="vyTodayKpis"></div>
-
-        <div class="dash-hydration-strip" id="vyHydrationStrip">
-          <div class="dash-hydro-info">
-            <span>Jal</span>
-            <strong id="vyWaterText">0 / 3000 ml</strong>
+        <div class="dash-sub-block">
+          <div class="dash-sub-head">
+            <h3>Saved Workouts</h3>
+            <button type="button" class="text-action-btn" id="browseAllExBtn">Exercise Library ›</button>
           </div>
-          <div class="dash-hydro-track"><i id="vyWaterFill" style="width:0%"></i></div>
-          <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
-        </div>
-
-        <div class="today-actions">
-          <button type="button" class="btn btn-primary" id="openQuickLogBtn">+ Log Set</button>
-          <button type="button" class="btn btn-haldi" id="openWorkoutBuilderBtn">My Workouts</button>
-          <button type="button" class="btn btn-ghost" id="openExercisePickerBtn">AI Posture</button>
+          <div class="saved-routines-strip" id="vySavedRoutinesRow"></div>
         </div>
       </div>
 
-      <div class="dash-sub-block">
-        <div class="dash-sub-head">
-          <h3>Saved Workouts</h3>
-          <button type="button" class="text-action-btn" id="browseAllExBtn">Exercise Library ›</button>
-        </div>
-        <div class="saved-routines-strip" id="vySavedRoutinesRow"></div>
-      </div>
-
-      <div class="today-card feed-card">
+      <div class="today-card feed-card vyayam-col-right">
         <div class="dash-sub-head">
           <h3 id="vyFeedDateLabel">Logged Today</h3>
         </div>
@@ -301,9 +332,9 @@
     </section>
   </main>
 
-  <!-- ==================== VIEW 2: AHAR (CLEAN NUTRITION VIEW) ==================== -->
+  <!-- ==================== VIEW 2: AHAR (2-COLUMN LAPTOP WORKSPACE + 2x2 MEALS) ==================== -->
   <main id="aharView" class="realm-view" hidden>
-    <section class="dash-section container">
+    <section class="dash-section ahar-desktop-grid container">
       <div class="today-card ahar-status-card">
         <div class="today-card-head">
           <div>
@@ -332,7 +363,7 @@
         </div>
       </div>
 
-      <div class="today-card feed-card">
+      <div class="today-card feed-card ahar-feed-col">
         <div class="dash-sub-head">
           <h3 id="ahFeedDateLabel">Today's Meals</h3>
           <button type="button" class="text-action-btn" id="openSavedDishesBtn">Saved Dishes ›</button>
@@ -388,7 +419,6 @@
       </div>
 
       <div class="sheet-body">
-        <!-- Active Custom Workout Routine Queue Bar -->
         <div class="routine-runner-bar" id="routineRunnerBar" hidden>
           <div class="runner-info">
             <span class="pill" id="runnerProgressPill">Exercise 1 / 4</span>
@@ -874,7 +904,7 @@
     </div>
   </div>
 
-  <!-- ==================== FOCUS SHEET 8: DATABASE MANAGER (LAUNCHED FROM SIDEBAR MENU) ==================== -->
+  <!-- ==================== FOCUS SHEET 8: DATABASE MANAGER ==================== -->
   <div class="sheet-backdrop" id="databaseManagerSheet" aria-hidden="true">
     <div class="focus-sheet sheet-wide" role="dialog" aria-modal="true" aria-label="Swasthya Database Manager">
       <div class="sheet-grab" aria-hidden="true"></div>
@@ -1064,7 +1094,6 @@
         </div>
 
         <div class="analytics-grid">
-          <!-- Chart 1: Weight & Body Measurements Line/Area Graph -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
@@ -1083,7 +1112,6 @@
             <div class="chart-stage" id="chartWeightHost"></div>
           </div>
 
-          <!-- Chart 2: Daily Calorie Intake vs Target Bar Graph -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
@@ -1095,7 +1123,6 @@
             <div class="chart-stage" id="chartCaloriesHost"></div>
           </div>
 
-          <!-- Chart 3: Macro Split Donut & Daily Protein -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>
@@ -1107,7 +1134,6 @@
             <div class="chart-stage" id="chartMacrosHost"></div>
           </div>
 
-          <!-- Chart 4: Training Volume / Sets & Hydration Bars -->
           <div class="chart-card">
             <div class="chart-card-head">
               <div>

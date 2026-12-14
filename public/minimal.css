@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SWASTHYA — ARCHITECTURAL KHADI & BASALT SYSTEM (v2)
-   Typography Quarantine • Empirical Data Legibility • Restrained Desi Warmth
+   SWASTHYA — ARCHITECTURAL KHADI & BASALT SYSTEM (v3 • Laptop & Desktop Fluidity)
+   3-Column Seamless 3D Cockpit • 2-Column Workspaces • Typography Quarantine
    ========================================================================== */
 
 :root {
@@ -61,7 +61,7 @@ html[data-theme="dark"] {
   --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
-/* ==================== TYPOGRAPHY QUARANTINE & DATA CLARITY ==================== */
+/* ==================== TYPOGRAPHY QUARANTINE & FLUID CONTAINER ==================== */
 body {
   background: var(--bg) !important;
   color: var(--ink) !important;
@@ -71,7 +71,6 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Force clean UI font + tabular digits on all operational UI, logs, forms & metrics */
 button,
 input,
 select,
@@ -102,7 +101,6 @@ small,
   font-variant-numeric: tabular-nums;
 }
 
-/* Keep Sanskrit/cultural subtitles strictly secondary and easy to scan past */
 .sanskrit-sub,
 .exercise-sanskrit,
 .ex-sanskrit,
@@ -127,23 +125,36 @@ small,
 }
 
 .akhada-bg {
-  background: radial-gradient(circle at 50% 0%, rgba(200, 75, 24, 0.04), transparent 52%) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(200, 75, 24, 0.045), transparent 54%) !important;
 }
 
 html[data-theme="dark"] .akhada-bg {
-  background: radial-gradient(circle at 50% 0%, rgba(239, 98, 40, 0.065), transparent 52%) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(239, 98, 40, 0.07), transparent 54%) !important;
 }
 
 .bg-grain {
   opacity: 0.02 !important;
 }
 
+/* Fluid Desktop Container: fills laptop screens cleanly, caps ultrawide at 1600px */
 .container {
-  width: min(980px, 100% - 32px) !important;
+  width: min(1480px, 100% - 48px) !important;
   margin-inline: auto;
 }
 
-/* ==================== MINIMAL TOPBAR ==================== */
+@media (min-width: 1720px) {
+  .container {
+    width: min(1600px, 100% - 64px) !important;
+  }
+}
+
+@media (max-width: 1280px) {
+  .container {
+    width: calc(100% - 32px) !important;
+  }
+}
+
+/* ==================== COMPACT TOPBAR ==================== */
 .topbar {
   background: color-mix(in srgb, var(--bg) 84%, transparent) !important;
   backdrop-filter: blur(18px) !important;
@@ -159,35 +170,33 @@ html[data-theme="dark"] .akhada-bg {
 }
 
 .topbar-inner {
-  min-height: 62px !important;
+  min-height: 54px !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
 
-/* Display font allowed on brand wordmark only (does not override style.css display font) */
 .brand-wordmark strong {
   font-weight: 800 !important;
-  font-size: 1.2rem !important;
+  font-size: 1.18rem !important;
   letter-spacing: 0.01em !important;
   color: var(--ink) !important;
   line-height: 1.1 !important;
 }
 
 .brand-logo {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 9px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
   box-shadow: 0 2px 8px rgba(200, 75, 24, 0.22) !important;
 }
 
-/* 3-Tab Pill Navigation */
 .realm-switch.realm-switch-3 {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 4px !important;
+  padding: 3px !important;
   border-radius: 999px !important;
   background: var(--surface-soft) !important;
   border: 1px solid var(--border) !important;
@@ -201,9 +210,9 @@ html[data-theme="dark"] .akhada-bg {
 .realm-switch.realm-switch-3 .realm-btn {
   position: relative;
   z-index: 1;
-  padding: 7px 18px !important;
+  padding: 6px 20px !important;
   border-radius: 999px !important;
-  font-size: 0.84rem !important;
+  font-size: 0.83rem !important;
   font-weight: 700 !important;
   color: var(--muted) !important;
   background: transparent !important;
@@ -233,10 +242,10 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
   box-shadow: none !important;
 }
 
-/* ==================== QUIET GREETING & DATE BAR ==================== */
+/* ==================== COMPACT GREETING & DATE BAR ==================== */
 .today-header {
-  padding-top: 20px !important;
-  padding-bottom: 14px !important;
+  padding-top: 12px !important;
+  padding-bottom: 10px !important;
 }
 
 .today-top-row {
@@ -248,24 +257,24 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
 }
 
 .greeting-avatar-btn {
-  width: 40px !important;
-  height: 40px !important;
+  width: 38px !important;
+  height: 38px !important;
   border-radius: 12px !important;
   background: var(--surface-soft) !important;
   border: 1px solid var(--border-strong) !important;
   color: var(--mitti) !important;
   font-weight: 800 !important;
-  font-size: 1rem !important;
+  font-size: 0.96rem !important;
   box-shadow: none !important;
 }
 
 .today-greeting {
   font-family: var(--font-ui) !important;
-  font-size: 1.24rem !important;
+  font-size: 1.16rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.025em !important;
   margin: 0 !important;
-  line-height: 1.2 !important;
+  line-height: 1.18 !important;
 }
 
 .accent-text {
@@ -278,13 +287,13 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 3px;
+  margin-top: 2px;
   padding: 2px 0;
   border: none;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -315,8 +324,9 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
 }
 
 .today-header-actions .btn-ghost {
-  padding: 7px 12px !important;
-  font-size: 0.8rem !important;
+  padding: 6px 13px !important;
+  min-height: 34px !important;
+  font-size: 0.79rem !important;
   border-radius: 999px !important;
   background: transparent !important;
   border: 1px solid var(--border) !important;
@@ -330,7 +340,7 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
 }
 
 .week-strip-wrap {
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .week-strip-wrap[hidden] {
@@ -345,66 +355,114 @@ html[data-theme="dark"] .realm-switch.realm-switch-3 .realm-btn.active {
   box-shadow: var(--shadow-sm) !important;
 }
 
-/* ==================== VIEW 0: HOME (SHAREERA HUB) ==================== */
+/* ==================== VIEW 0: HOME — 3-COLUMN LAPTOP COCKPIT ==================== */
 .home-shell {
-  padding-top: 6px;
-  padding-bottom: 48px;
+  padding-top: 4px;
+  padding-bottom: 24px;
 }
 
-.home-grid {
+/* Desktop 3-Column Cockpit: Left Rail | Seamless 3D Center | Right Rail */
+.home-grid.home-cockpit {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 20px;
-  align-items: stretch;
+  grid-template-columns: minmax(290px, 345px) minmax(380px, 1fr) minmax(290px, 345px);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: center;
+}
+
+@media (min-width: 1560px) {
+  .home-grid.home-cockpit {
+    grid-template-columns: 365px minmax(460px, 1fr) 365px;
+    gap: 32px;
+  }
+}
+
+.home-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: stretch;
+  justify-content: center;
 }
 
 .kicker-quiet,
 .angle-badge {
   display: inline-block !important;
   padding: 0 !important;
-  margin: 0 0 4px !important;
+  margin: 0 0 3px !important;
   background: transparent !important;
   border: none !important;
   color: var(--mitti) !important;
   font-family: var(--font-ui) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.69rem !important;
   font-weight: 800 !important;
   letter-spacing: 0.09em !important;
   text-transform: uppercase !important;
 }
 
-/* Sculptural 3D Stage Card */
-.physique-stage-card {
+/* Seamless Frameless 3D Stage in the Middle (Desktop) */
+.physique-stage-card.physique-stage-seamless {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 496px;
-  padding: 20px 22px;
-  border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 50% 44%, rgba(200, 75, 24, 0.07), transparent 60%),
-    var(--surface-solid);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  min-height: clamp(500px, calc(100dvh - 156px), 710px);
+  padding: 6px 8px 4px;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
-html[data-theme="dark"] .physique-stage-card {
-  background:
-    radial-gradient(circle at 50% 44%, rgba(239, 98, 40, 0.11), transparent 60%),
-    var(--surface-solid);
+/* Soft ambient studio halo behind the 3D figure — blends cleanly with zero box edges */
+.physique-stage-card.physique-stage-seamless::before {
+  content: '';
+  position: absolute;
+  inset: 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(200, 75, 24, 0.095) 0%,
+    rgba(199, 119, 16, 0.045) 36%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
-.physique-stage-top,
-.physique-stage-foot {
+html[data-theme="dark"] .physique-stage-card.physique-stage-seamless::before {
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(239, 98, 40, 0.145) 0%,
+    rgba(240, 161, 26, 0.055) 38%,
+    transparent 72%
+  );
+}
+
+/* Floating top HUD pill over the seamless 3D stage */
+.physique-stage-seamless .physique-stage-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
   flex-wrap: wrap;
   position: relative;
-  z-index: 2;
+  z-index: 4;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 5px 8px 5px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+}
+
+.physique-stage-seamless .stage-kicker-label {
+  margin: 0 !important;
+  padding-right: 4px !important;
+  border-right: 1px solid var(--border-strong) !important;
 }
 
 .physique-gender-pill {
@@ -415,19 +473,21 @@ html[data-theme="dark"] .physique-stage-card {
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .physique-canvas-mount {
   position: relative;
   flex: 1;
-  min-height: 360px;
+  min-height: 410px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 10px 0;
+  margin: 4px 0;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
+  z-index: 2;
 }
 
 .physique-canvas-mount:active {
@@ -445,12 +505,12 @@ html[data-theme="dark"] .physique-stage-card {
 
 .stage-mandala {
   position: absolute;
-  width: min(310px, 80%);
+  width: min(360px, 78%);
   height: auto;
   color: var(--mitti);
-  opacity: 0.055;
+  opacity: 0.045;
   pointer-events: none;
-  animation: slowMandalaSpin 90s linear infinite;
+  animation: slowMandalaSpin 95s linear infinite;
 }
 
 @keyframes slowMandalaSpin {
@@ -494,9 +554,16 @@ html[data-theme="dark"] .physique-stage-card {
 }
 
 .physique-stage-foot {
-  font-size: 0.78rem;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.77rem;
+  padding-top: 6px;
+  border-top: none;
+  position: relative;
+  z-index: 3;
 }
 
 /* 3D Stage Controls, Hover Chip & Live 7-Day Heatmap Bar */
@@ -555,7 +622,7 @@ html[data-theme="dark"] .physique-stage-card {
 
 .physique-hover-chip {
   position: absolute;
-  bottom: 12px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%) translateY(6px);
   z-index: 4;
@@ -579,28 +646,30 @@ html[data-theme="dark"] .physique-stage-card {
 }
 
 .physique-canvas-mount.heatmap-active .physique-hover-chip {
-  bottom: 56px;
+  bottom: 58px;
 }
 
 .physique-heatmap-bar {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100% - 12px));
+  bottom: 6px;
   z-index: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-solid) 90%, transparent);
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
   border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
 
 .physique-heatmap-bar[hidden] {
@@ -639,15 +708,9 @@ html[data-theme="dark"] .physique-stage-card {
   max-width: 100%;
 }
 
-/* Right Stack Cards */
-.home-side-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
+/* ==================== SIDE RAIL CARDS ==================== */
 .minimal-card {
-  padding: 20px 22px;
+  padding: 18px 20px;
   border-radius: var(--radius-card);
   background: var(--surface-solid);
   border: 1px solid var(--border);
@@ -659,13 +722,13 @@ html[data-theme="dark"] .physique-stage-card {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .minimal-title {
   margin: 0;
   font-family: var(--font-ui) !important;
-  font-size: 1.04rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -674,7 +737,7 @@ html[data-theme="dark"] .physique-stage-card {
 .home-rings-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 8px;
 }
 
 .ring-metric {
@@ -686,9 +749,16 @@ html[data-theme="dark"] .physique-stage-card {
 
 .ring-wrap {
   position: relative;
-  width: 82px;
-  height: 82px;
-  margin-bottom: 8px;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 6px;
+}
+
+@media (min-width: 1440px) {
+  .ring-wrap {
+    width: 84px;
+    height: 84px;
+  }
 }
 
 .ring-svg {
@@ -722,19 +792,19 @@ html[data-theme="dark"] .physique-stage-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: var(--ink);
 }
 
 .ring-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink);
 }
 
 .ring-sub {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted);
 }
 
@@ -742,16 +812,15 @@ html[data-theme="dark"] .physique-stage-card {
 .home-quick-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 9px;
-  margin-top: 10px;
+  gap: 8px;
 }
 
 .quick-tile {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 13px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -768,15 +837,15 @@ html[data-theme="dark"] .physique-stage-card {
 }
 
 .quick-tile-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: color-mix(in srgb, var(--mitti) 12%, transparent);
   color: var(--mitti);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -788,22 +857,22 @@ html[data-theme="dark"] .physique-stage-card {
 
 .quick-tile strong {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
 .quick-tile small {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   color: var(--muted);
 }
 
-/* Quiet Today Pulse Row */
+/* Quiet Today Activity Pulse */
 .home-pulse-stats {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pulse-item {
@@ -813,35 +882,183 @@ html[data-theme="dark"] .physique-stage-card {
 
 .pulse-item strong {
   display: block;
-  font-size: 1.18rem;
+  font-size: 1.14rem;
   font-weight: 800;
   color: var(--ink);
 }
 
 .pulse-item span {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   color: var(--muted);
   font-weight: 600;
 }
 
 .pulse-divider {
   width: 1px;
-  height: 28px;
+  height: 26px;
   background: var(--border);
 }
 
-/* ==================== CLEANER VYAYAM, AHAR & SADHANA/BALA CARDS ==================== */
+/* Right Rail: 7-Day Shareera Muscle Focus Card */
+.focus-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.focus-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.focus-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+}
+
+.focus-bar-meta strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.focus-bar-meta span {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.focus-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mitti);
+  transition: width 0.35s ease;
+}
+
+.focus-bar-track i.is-building {
+  background: var(--haldi);
+}
+
+.focus-empty-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.focus-missed-wrap {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.focus-sub-label {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.focus-missed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.focus-missed-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.focus-missed-chip:hover {
+  border-color: var(--mitti);
+  color: var(--mitti);
+}
+
+.focus-card-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==================== VYAYAM & AHAR 2-COLUMN LAPTOP WORKSPACES ==================== */
+.vyayam-desktop-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.vyayam-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 72px;
+}
+
+.vyayam-col-right {
+  min-height: 440px;
+}
+
+.ahar-desktop-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.76fr) minmax(0, 1.24fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.ahar-desktop-grid .ahar-status-card {
+  position: sticky;
+  top: 72px;
+}
+
+/* 2x2 Meal Slots Grid on Laptops/Desktops */
+@media (min-width: 1024px) {
+  .ahar-feed-col .meal-slots-board {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+}
+
 .today-card {
   background: var(--surface-solid) !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--radius-card) !important;
   box-shadow: var(--shadow-sm) !important;
-  padding: 22px 24px !important;
+  padding: 20px 22px !important;
 }
 
-/* Primary view titles retain your Devanagari-styled display font cleanly */
 .card-display-title {
-  font-size: 1.38rem !important;
+  font-size: 1.34rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
   line-height: 1.2 !important;
@@ -852,8 +1069,9 @@ html[data-theme="dark"] .physique-stage-card {
   border: 1px solid var(--border) !important;
   color: var(--ink) !important;
   font-weight: 700 !important;
-  font-size: 0.76rem !important;
-  padding: 5px 11px !important;
+  font-size: 0.74rem !important;
+  padding: 4px 10px !important;
+  white-space: nowrap;
 }
 
 .dash-hydration-strip {
@@ -866,7 +1084,7 @@ html[data-theme="dark"] .physique-stage-card {
   border-radius: 12px !important;
   font-weight: 700 !important;
   box-shadow: none !important;
-  min-height: 40px;
+  min-height: 38px;
 }
 
 .btn-primary {
@@ -899,18 +1117,26 @@ html[data-theme="dark"] .physique-stage-card {
   background: var(--surface-soft) !important;
 }
 
-/* Hide live camera plate scanner button on desktop PCs (keep on phones & tablets) */
 @media (hover: hover) and (pointer: fine) {
   .mobile-scanner-btn {
     display: none !important;
   }
 }
 
-/* Cleaner Focus Sheets */
+/* ==================== WIDER LAPTOP FOCUS SHEETS & ANALYTICS ==================== */
 .focus-sheet {
   background: var(--surface-solid) !important;
   border: 1px solid var(--border-strong) !important;
   border-radius: 22px !important;
+}
+
+@media (min-width: 1120px) {
+  .focus-sheet.sheet-wide {
+    width: min(1160px, 92vw) !important;
+  }
+  .summary-modal {
+    width: min(1080px, 92vw) !important;
+  }
 }
 
 /* Muscle Inspector Popup Sheet */
@@ -1031,25 +1257,40 @@ html[data-theme="dark"] .physique-stage-card {
 }
 
 .footer {
-  padding: 28px 0 36px !important;
-  opacity: 0.55;
-  font-size: 0.78rem !important;
+  padding: 18px 0 24px !important;
+  opacity: 0.5;
+  font-size: 0.76rem !important;
 }
 
-/* ==================== RESPONSIVE ==================== */
-@media (max-width: 820px) {
-  .home-grid {
+/* ==================== COMPACT WINDOW / FALLBACK BREAKPOINTS ==================== */
+/* Compact laptops or half-screen split windows (below 1100px) */
+@media (max-width: 1099px) {
+  .home-grid.home-cockpit {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .physique-stage-card.physique-stage-seamless {
+    grid-column: 1 / -1;
+    order: -1;
+    min-height: 430px;
+  }
+  .vyayam-desktop-grid,
+  .ahar-desktop-grid {
     grid-template-columns: 1fr;
   }
-  .physique-stage-card {
-    min-height: 410px;
+  .vyayam-col-left,
+  .ahar-desktop-grid .ahar-status-card {
+    position: static;
   }
-  .physique-canvas-mount {
-    min-height: 280px;
+}
+
+@media (max-width: 760px) {
+  .home-grid.home-cockpit {
+    grid-template-columns: 1fr;
   }
   .topbar-inner {
     flex-wrap: wrap;
-    padding-block: 10px;
+    padding-block: 8px;
   }
   .realm-switch.realm-switch-3 {
     order: 3;
@@ -1059,8 +1300,5 @@ html[data-theme="dark"] .physique-stage-card {
   .realm-switch.realm-switch-3 .realm-btn {
     flex: 1;
     padding: 8px 10px !important;
-  }
-  .today-card {
-    padding: 18px 16px !important;
   }
 }

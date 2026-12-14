@@ -1,6 +1,5 @@
-// Swasthya Shareera — Interactive 3D Revolving Physique & Live 7-Day Volume Heatmap (Three.js)
-// Supports textured single-mesh GLBs, segmented multi-mesh GLBs, and sculpted procedural fallback.
-// Self-injects its scoped heatmap/inspector UI styles so no extra CSS edits are needed in Step 1.
+// Swasthya Shareera — Seamless Centerpiece 3D Physique, Live 7-Day Volume Heatmap,
+// Aspect-Aware Camera Framing & Right-Rail Focus Sync (Three.js)
 
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -8,6 +7,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/GL
 import { RoomEnvironment } from 'https://esm.sh/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
 import {
   MUSCLE_ATLAS,
+  MUSCLE_IDS,
   resolveMuscleId,
   getAllWeeklyMuscleStats,
   getWeeklyMuscleStats
@@ -23,117 +23,6 @@ const GLB_FRONT_Z = {
 };
 
 let physiqueInstance = null;
-
-function injectScopedStyles() {
-  if (document.getElementById('swasthya-shareera-v2-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'swasthya-shareera-v2-styles';
-  style.textContent = `
-    .stage-mode-group {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px;
-      border-radius: 999px;
-      border: 1px solid var(--border, rgba(128,128,128,0.24));
-      background: var(--surface-soft, rgba(128,128,128,0.08));
-      gap: 2px;
-    }
-    .stage-mode-btn {
-      padding: 4px 10px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted, #78716c);
-      font: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .stage-mode-btn.active {
-      background: var(--mitti, #d9531e);
-      color: #fff;
-    }
-    .physique-heatmap-bar {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 10px;
-      z-index: 4;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 12px;
-      padding: 7px 12px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--surface-solid, #1c1917) 88%, transparent);
-      border: 1px solid var(--border, rgba(128,128,128,0.22));
-      backdrop-filter: blur(8px);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--ink, #1c1917);
-      pointer-events: auto;
-    }
-    .physique-heatmap-bar[hidden] {
-      display: none !important;
-    }
-    .hm-legend {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .hm-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--muted, #78716c);
-    }
-    .hm-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .hm-dot.neglected { background: #64748b; }
-    .hm-dot.building { background: #d99b26; }
-    .hm-dot.optimal { background: #e0531c; }
-    .hm-summary {
-      color: var(--ink, #1c1917);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .physique-canvas-mount.heatmap-active .physique-hover-chip {
-      bottom: 56px;
-    }
-    .muscle-cue-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border, rgba(128,128,128,0.25));
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: var(--muted, #78716c);
-    }
-    .muscle-tempo-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--mitti, #d9531e) 14%, transparent);
-      color: var(--mitti, #d9531e);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
-    }
-  `;
-  document.head.appendChild(style);
-}
 
 function getProfileGender() {
   for (const key of PROFILE_KEYS) {
@@ -161,14 +50,14 @@ function getThemePalette() {
       selectColor: 0xfb923c,
       hoverEmissive: 0x7c2d12,
       selectEmissive: 0x9a3412,
-      pedestalColor: 0xf06529,
+      pedestalColor: 0xef6228,
       heatmap: {
         neglected: 0x526072,
         building: 0xd99b26,
-        optimal: 0xf06529
+        optimal: 0xef6228
       },
       keyLight: 0xfff3e0,
-      rimLight: 0xf06529,
+      rimLight: 0xef6228,
       fillLight: 0x7c8aa6,
       ambientIntensity: 0.78,
       envIntensity: 0.58
@@ -177,15 +66,15 @@ function getThemePalette() {
   return {
     baseColor: 0xe3dbd1,
     muscleColor: 0xd4c8ba,
-    hoverColor: 0xd9531e,
-    selectColor: 0xb83f12,
+    hoverColor: 0xc84b18,
+    selectColor: 0xa93b0f,
     hoverEmissive: 0x5c1d07,
     selectEmissive: 0x7c2d12,
-    pedestalColor: 0xd9531e,
+    pedestalColor: 0xc84b18,
     heatmap: {
       neglected: 0x64748b,
       building: 0xd4921c,
-      optimal: 0xd9531e
+      optimal: 0xc84b18
     },
     keyLight: 0xfffaf0,
     rimLight: 0xea580c,
@@ -196,18 +85,35 @@ function getThemePalette() {
 }
 
 function createPedestalRing(palette) {
-  const ringGeo = new THREE.TorusGeometry(0.46, 0.008, 12, 64);
+  const group = new THREE.Group();
+
+  const ringGeo = new THREE.TorusGeometry(0.46, 0.007, 12, 72);
   const ringMat = new THREE.MeshStandardMaterial({
     color: palette.pedestalColor,
     emissive: palette.pedestalColor,
-    emissiveIntensity: 0.25,
+    emissiveIntensity: 0.28,
     roughness: 0.4,
     transparent: true,
-    opacity: 0.55
+    opacity: 0.62
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = Math.PI / 2;
-  return { ringMesh, ringMat };
+  group.add(ringMesh);
+
+  const outerGeo = new THREE.TorusGeometry(0.6, 0.003, 8, 72);
+  const outerMat = new THREE.MeshStandardMaterial({
+    color: palette.pedestalColor,
+    emissive: palette.pedestalColor,
+    emissiveIntensity: 0.15,
+    roughness: 0.5,
+    transparent: true,
+    opacity: 0.25
+  });
+  const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+  outerMesh.rotation.x = Math.PI / 2;
+  group.add(outerMesh);
+
+  return { ringMesh: group, ringMat, extraMats: [outerMat] };
 }
 
 function classifySingleMeshVertex(ny, ax, nz) {
@@ -251,8 +157,6 @@ function classifySingleMeshVertex(ny, ax, nz) {
   return 'calves';
 }
 
-// Per-vertex RGB + weight overlay shader: preserves original PBR skin/teeka/Tripundra textures
-// wherever aZoneWeight == 0, and blends heatmap / hover / select tints cleanly across any zone.
 function attachMuscleOverlayShader(material) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -455,9 +359,9 @@ function buildSculptedPhysique(gender, palette) {
     rot: [-0.06, 0, -0.02]
   });
 
-  const { ringMesh, ringMat } = createPedestalRing(palette);
+  const { ringMesh, ringMat, extraMats } = createPedestalRing(palette);
   ringMesh.position.y = 0.005;
-  allMaterials.push(ringMat);
+  allMaterials.push(ringMat, ...extraMats);
   root.add(ringMesh);
   root.position.y = -0.9;
 
@@ -468,6 +372,7 @@ function buildSculptedPhysique(gender, palette) {
     muscleMatMap,
     baseMat,
     ringMat,
+    extraRingMats: extraMats,
     allMaterials,
     singleMeshZoneTargets: []
   };
@@ -520,11 +425,11 @@ async function tryLoadCustomGlb(gender, palette) {
     rawBox.getSize(rawSize);
     rawBox.getCenter(rawCenter);
 
-    const scale = 1.78 / Math.max(rawSize.y, 0.001);
+    const scale = 1.82 / Math.max(rawSize.y, 0.001);
     modelScene.scale.setScalar(scale);
     modelScene.position.set(
       -rawCenter.x * scale,
-      -rawBox.min.y * scale - 0.89,
+      -rawBox.min.y * scale - 0.91,
       -rawCenter.z * scale
     );
     wrapper.updateMatrixWorld(true);
@@ -638,9 +543,9 @@ async function tryLoadCustomGlb(gender, palette) {
       }
     }
 
-    const { ringMesh, ringMat } = createPedestalRing(palette);
+    const { ringMesh, ringMat, extraMats } = createPedestalRing(palette);
     ringMesh.position.y = normBox.min.y + 0.004;
-    allMaterials.push(ringMat);
+    allMaterials.push(ringMat, ...extraMats);
     wrapper.add(ringMesh);
 
     return {
@@ -650,6 +555,7 @@ async function tryLoadCustomGlb(gender, palette) {
       muscleMatMap,
       baseMat: null,
       ringMat,
+      extraRingMats: extraMats,
       allMaterials,
       singleMeshZoneTargets
     };
@@ -727,7 +633,6 @@ function createMuscleInspectorSheet() {
 
 export function initPhysique3D() {
   if (physiqueInstance) return physiqueInstance;
-  injectScopedStyles();
 
   const mount = document.getElementById('physiqueCanvasMount');
   const stageHost = document.getElementById('physiqueStageHost');
@@ -741,7 +646,7 @@ export function initPhysique3D() {
   }
 
   if (mount.clientHeight < 200) {
-    mount.style.minHeight = '360px';
+    mount.style.minHeight = '410px';
   }
   if (placeholder) placeholder.hidden = true;
 
@@ -769,7 +674,6 @@ export function initPhysique3D() {
     }
   }
 
-  // Add Inspect / 7d Volume pill switcher
   let inspectModeBtn = document.getElementById('shareeraModeInspectBtn');
   let heatmapModeBtn = document.getElementById('shareeraModeHeatmapBtn');
   if (!inspectModeBtn && controlsWrap) {
@@ -830,6 +734,17 @@ export function initPhysique3D() {
   }
   const heatmapSummaryEl = heatmapBar.querySelector('#shareeraHeatmapSummary');
 
+  // Right-rail 7-Day Shareera Focus Card hooks
+  const focusTrainedBadge = document.getElementById('homeFocusTrainedBadge');
+  const focusBarsHost = document.getElementById('homeFocusBars');
+  const focusMissedWrap = document.getElementById('homeFocusMissedWrap');
+  const focusMissedChips = document.getElementById('homeFocusMissedChips');
+  const homeOpenGraphsLink = document.getElementById('homeOpenGraphsLink');
+
+  homeOpenGraphsLink?.addEventListener('click', () => {
+    document.getElementById('openAnalyticsBtn')?.click();
+  });
+
   const sheet = createMuscleInspectorSheet();
   const miDesiName = sheet.querySelector('#miDesiName');
   const miTitle = sheet.querySelector('#miTitle');
@@ -868,7 +783,7 @@ export function initPhysique3D() {
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-  camera.position.set(0, 0.12, 3.35);
+  camera.position.set(0, 0.08, 3.3);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -877,7 +792,7 @@ export function initPhysique3D() {
   controls.enableZoom = false;
   controls.minPolarAngle = Math.PI * 0.32;
   controls.maxPolarAngle = Math.PI * 0.66;
-  controls.target.set(0, 0.02, 0);
+  controls.target.set(0, 0.0, 0);
 
   let palette = getThemePalette();
   scene.environmentIntensity = palette.envIntensity;
@@ -907,6 +822,65 @@ export function initPhysique3D() {
   let activeMuscleObj = null;
   let weeklySnapshot = getAllWeeklyMuscleStats();
 
+  function renderRightRailFocusCard() {
+    if (!focusBarsHost) return;
+    const { byMuscle, trainedCount, undertrained } = weeklySnapshot;
+
+    if (focusTrainedBadge) {
+      focusTrainedBadge.textContent = `${trainedCount} / ${MUSCLE_IDS.length}`;
+    }
+
+    const trainedList = MUSCLE_IDS
+      .map((id) => ({ id, info: MUSCLE_ATLAS[id], stat: byMuscle[id] }))
+      .filter((item) => item.stat.sets > 0)
+      .sort((a, b) => b.stat.sets - a.stat.sets)
+      .slice(0, 4);
+
+    focusBarsHost.innerHTML = '';
+    if (!trainedList.length) {
+      focusBarsHost.innerHTML =
+        '<p class="focus-empty-hint">No sets logged in the last 7 days. Tap any muscle on the 3D model or log a workout to track weekly balance.</p>';
+    } else {
+      for (const item of trainedList) {
+        const pct = Math.min(100, Math.round((item.stat.sets / Math.max(1, item.info.targetMin)) * 100));
+        const shortName = item.info.name.replace(/\s*\(.+?\)/, '');
+        const row = document.createElement('div');
+        row.className = 'focus-bar-row';
+        row.title = `Inspect ${item.info.name}`;
+        row.innerHTML = `
+          <div class="focus-bar-meta">
+            <strong>${shortName}</strong>
+            <span>${item.stat.sets} / ${item.info.targetMin} sets</span>
+          </div>
+          <div class="focus-bar-track">
+            <i class="${item.stat.status === 'building' ? 'is-building' : ''}" style="width:${pct}%"></i>
+          </div>
+        `;
+        row.addEventListener('click', () => openMuscleSheet(item.id));
+        focusBarsHost.appendChild(row);
+      }
+    }
+
+    if (focusMissedChips && focusMissedWrap) {
+      if (!undertrained.length) {
+        focusMissedWrap.hidden = true;
+      } else {
+        focusMissedWrap.hidden = false;
+        focusMissedChips.innerHTML = '';
+        for (const id of undertrained.slice(0, 4)) {
+          const info = MUSCLE_ATLAS[id];
+          if (!info) continue;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'focus-missed-chip';
+          chip.textContent = info.name.replace(/\s*\(.+?\)/, '');
+          chip.addEventListener('click', () => openMuscleSheet(id));
+          focusMissedChips.appendChild(chip);
+        }
+      }
+    }
+  }
+
   function refreshWeeklySnapshot() {
     weeklySnapshot = getAllWeeklyMuscleStats();
     if (heatmapSummaryEl) {
@@ -923,6 +897,7 @@ export function initPhysique3D() {
         heatmapSummaryEl.textContent = `${trainedCount}/14 trained • Missed: ${sample}`;
       }
     }
+    renderRightRailFocusCard();
   }
 
   function syncModeButtons() {
@@ -997,8 +972,11 @@ export function initPhysique3D() {
       activeRig.ringMat.color.setHex(palette.pedestalColor);
       activeRig.ringMat.emissive.setHex(palette.pedestalColor);
     }
+    for (const rm of activeRig.extraRingMats || []) {
+      rm.color.setHex(palette.pedestalColor);
+      rm.emissive.setHex(palette.pedestalColor);
+    }
 
-    // 1. Procedural or segmented multi-mesh highlights
     for (const [mId, mat] of activeRig.muscleMatMap.entries()) {
       const keepTex = Boolean(mat.userData?.preserveTexture);
       const vis = resolveZoneVisual(mId);
@@ -1014,7 +992,6 @@ export function initPhysique3D() {
       }
     }
 
-    // 2. Single-mesh textured GLB per-vertex RGB + weight overlay
     const themeKey = document.documentElement.dataset.theme || 'light';
     const paintKey = `${themeKey}|${viewMode}|${hoveredMuscleId || ''}|${selectedMuscleId || ''}|${weeklySnapshot.totalSets}|${weeklySnapshot.trainedCount}`;
 
@@ -1022,9 +999,8 @@ export function initPhysique3D() {
       if (target.lastPaintKey === paintKey) continue;
       target.lastPaintKey = paintKey;
 
-      // Precompute color + weight lookup per muscleId so vertex loop stays O(N) with zero allocations
       const visualCache = {};
-      for (const mId of Object.keys(MUSCLE_ATLAS)) {
+      for (const mId of MUSCLE_IDS) {
         const vis = resolveZoneVisual(mId);
         if (vis) {
           tmpColor.setHex(vis.hex);
@@ -1088,6 +1064,7 @@ export function initPhysique3D() {
       const input = document.getElementById('vyExNameInput');
       if (input) {
         input.value = exName;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
         input.focus();
       }
     }, 80);
@@ -1287,12 +1264,23 @@ export function initPhysique3D() {
     attributeFilter: ['data-theme']
   });
 
+  // Aspect-aware camera framing: guarantees full head-to-toe & A-pose arm visibility across laptop ratios
+  const camOffset = new THREE.Vector3();
   function syncSize() {
-    const w = mount.clientWidth || 380;
-    const h = mount.clientHeight || 360;
-    camera.aspect = w / h;
+    const w = mount.clientWidth || 420;
+    const h = mount.clientHeight || 440;
+    const aspect = w / h;
+
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+
+    const idealDist = Math.max(3.22, 2.25 / Math.max(aspect, 0.52));
+    camOffset.copy(camera.position).sub(controls.target);
+    if (camOffset.lengthSq() < 0.001) camOffset.set(0, 0.08, 1);
+    camOffset.setLength(idealDist);
+    camera.position.copy(controls.target).add(camOffset);
+    controls.update();
   }
 
   const ro = new ResizeObserver(syncSize);
