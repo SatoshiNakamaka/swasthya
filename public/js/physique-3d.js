@@ -1,5 +1,5 @@
-// Swasthya Shareera — Seamless Centerpiece 3D Physique, Live 7-Day Volume Heatmap,
-// Aspect-Aware Camera Framing & Right-Rail Focus Sync (Three.js)
+// Swasthya Shareera — Seamless Centerpiece 3D Physique, Floating Icon Dock,
+// Live 7-Day Volume Heatmap, Streamed GLB Progress & Aspect-Aware Framing (Three.js)
 
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -12,6 +12,7 @@ import {
   getAllWeeklyMuscleStats,
   getWeeklyMuscleStats
 } from './muscle-data.js';
+import { showGlobalErrorBanner } from './error-codes.js';
 
 const PROFILE_KEYS = ['swasthya_profile_v1', 'desi_akhada_profile_v1'];
 const MODE_STORAGE_KEY = 'swasthya_shareera_view_mode_v1';
@@ -24,6 +25,19 @@ const GLB_FRONT_Z = {
 
 let physiqueInstance = null;
 
+function emitBootProgress(percent, status) {
+  window.dispatchEvent(
+    new CustomEvent('swasthya:3d-progress', {
+      detail: { percent: Math.max(0, Math.min(100, Math.round(percent))), status }
+    })
+  );
+}
+
+function emitBootReady(detail = {}) {
+  window.__swasthya3DReady = true;
+  window.dispatchEvent(new CustomEvent('swasthya:3d-ready', { detail }));
+}
+
 function getProfileGender() {
   for (const key of PROFILE_KEYS) {
     try {
@@ -34,7 +48,7 @@ function getProfileGender() {
       if (raw.startsWith('f')) return 'female';
       if (raw.startsWith('m')) return 'male';
     } catch {
-      // ignore
+      // ignore malformed profile entry
     }
   }
   return 'male';
@@ -48,8 +62,6 @@ function getThemePalette() {
       muscleColor: 0x3b3531,
       hoverColor: 0xf06529,
       selectColor: 0xfb923c,
-      hoverEmissive: 0x7c2d12,
-      selectEmissive: 0x9a3412,
       pedestalColor: 0xef6228,
       heatmap: {
         neglected: 0x526072,
@@ -68,8 +80,6 @@ function getThemePalette() {
     muscleColor: 0xd4c8ba,
     hoverColor: 0xc84b18,
     selectColor: 0xa93b0f,
-    hoverEmissive: 0x5c1d07,
-    selectEmissive: 0x7c2d12,
     pedestalColor: 0xc84b18,
     heatmap: {
       neglected: 0x64748b,
@@ -378,7 +388,7 @@ function buildSculptedPhysique(gender, palette) {
   };
 }
 
-async function fetchGlbBuffer(gender) {
+async function fetchGlbBuffer(gender, reportProgress) {
   const candidates = [
     `./models/${gender}-physique.glb`,
     `/models/${gender}-physique.glb`
@@ -390,9 +400,41 @@ async function fetchGlbBuffer(gender) {
       if (!res.ok) continue;
       const ct = (res.headers.get('content-type') || '').toLowerCase();
       if (ct.includes('text/html') || ct.includes('application/json')) continue;
-      const buffer = await res.arrayBuffer();
-      if (buffer.byteLength >= 64) {
-        return { url, buffer };
+
+      const totalBytes = Number(res.headers.get('content-length')) || 0;
+
+      if (res.body && totalBytes > 0 && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.byteLength;
+          if (reportProgress) {
+            const pct = 22 + Math.min(62, (received / totalBytes) * 62);
+            emitBootProgress(pct, 'Downloading 3D Shareera model...');
+          }
+        }
+
+        const merged = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        if (merged.byteLength >= 64) {
+          return { url, buffer: merged.buffer };
+        }
+      } else {
+        if (reportProgress) emitBootProgress(52, 'Downloading 3D Shareera model...');
+        const buffer = await res.arrayBuffer();
+        if (buffer.byteLength >= 64) {
+          if (reportProgress) emitBootProgress(82, 'Mapping 14 anatomical muscle zones...');
+          return { url, buffer };
+        }
       }
     } catch {
       // Try next candidate
@@ -401,14 +443,15 @@ async function fetchGlbBuffer(gender) {
   return null;
 }
 
-async function tryLoadCustomGlb(gender, palette) {
-  const fetched = await fetchGlbBuffer(gender);
+async function tryLoadCustomGlb(gender, palette, reportProgress) {
+  const fetched = await fetchGlbBuffer(gender, reportProgress);
   if (!fetched) {
     console.warn(`[Shareera 3D] GLB not found for "${gender}" at ./models/${gender}-physique.glb — using fallback.`);
     return null;
   }
 
   try {
+    if (reportProgress) emitBootProgress(86, 'Mapping 14 anatomical muscle zones...');
     const loader = new GLTFLoader();
     const gltf = await new Promise((resolve, reject) => {
       loader.parse(fetched.buffer, '', resolve, reject);
@@ -548,6 +591,8 @@ async function tryLoadCustomGlb(gender, palette) {
     allMaterials.push(ringMat, ...extraMats);
     wrapper.add(ringMesh);
 
+    if (reportProgress) emitBootProgress(94, 'Calibrating lighting & shaders...');
+
     return {
       mode: namedMuscleCount >= 3 ? 'glb-segmented' : 'glb-single',
       root: wrapper,
@@ -637,16 +682,16 @@ export function initPhysique3D() {
   const mount = document.getElementById('physiqueCanvasMount');
   const stageHost = document.getElementById('physiqueStageHost');
   const placeholder = document.getElementById('physiquePlaceholder');
-  const stageTop = stageHost?.querySelector('.physique-stage-top');
   const homeView = document.getElementById('homeView');
 
   if (!mount || !stageHost) {
     console.error('[Shareera 3D] Missing #physiqueCanvasMount or #physiqueStageHost in index.html.');
+    emitBootReady({ mode: 'missing-mount' });
     return null;
   }
 
   if (mount.clientHeight < 200) {
-    mount.style.minHeight = '410px';
+    mount.style.minHeight = '440px';
   }
   if (placeholder) placeholder.hidden = true;
 
@@ -660,56 +705,11 @@ export function initPhysique3D() {
     viewMode = 'inspect';
   }
 
+  // Floating Icon Dock controls (defined cleanly in index.html)
+  const modeToggleBtn = document.getElementById('shareeraModeToggleBtn');
+  const spinToggleBtn = document.getElementById('physiqueSpinToggleBtn');
+  const genderToggleBtn = document.getElementById('shareeraGenderToggleBtn');
   const genderBadge = document.getElementById('homeGenderBadge');
-  let spinToggleBtn = document.getElementById('physiqueSpinToggleBtn');
-  let controlsWrap = stageTop?.querySelector('.physique-stage-controls');
-
-  if (!controlsWrap && stageTop) {
-    controlsWrap = document.createElement('div');
-    controlsWrap.className = 'physique-stage-controls';
-    if (genderBadge) {
-      stageTop.insertBefore(controlsWrap, genderBadge);
-    } else {
-      stageTop.appendChild(controlsWrap);
-    }
-  }
-
-  let inspectModeBtn = document.getElementById('shareeraModeInspectBtn');
-  let heatmapModeBtn = document.getElementById('shareeraModeHeatmapBtn');
-  if (!inspectModeBtn && controlsWrap) {
-    const modeGroup = document.createElement('div');
-    modeGroup.className = 'stage-mode-group';
-    modeGroup.setAttribute('role', 'tablist');
-    modeGroup.setAttribute('aria-label', '3D View Mode');
-
-    inspectModeBtn = document.createElement('button');
-    inspectModeBtn.type = 'button';
-    inspectModeBtn.id = 'shareeraModeInspectBtn';
-    inspectModeBtn.className = 'stage-mode-btn';
-    inspectModeBtn.textContent = 'Inspect';
-
-    heatmapModeBtn = document.createElement('button');
-    heatmapModeBtn.type = 'button';
-    heatmapModeBtn.id = 'shareeraModeHeatmapBtn';
-    heatmapModeBtn.className = 'stage-mode-btn';
-    heatmapModeBtn.textContent = '7d Volume';
-
-    modeGroup.append(inspectModeBtn, heatmapModeBtn);
-    controlsWrap.appendChild(modeGroup);
-  }
-
-  if (!spinToggleBtn && controlsWrap) {
-    spinToggleBtn = document.createElement('button');
-    spinToggleBtn.type = 'button';
-    spinToggleBtn.id = 'physiqueSpinToggleBtn';
-    spinToggleBtn.className = 'stage-mini-btn';
-    spinToggleBtn.textContent = 'Pause';
-    spinToggleBtn.title = 'Pause or resume turntable rotation';
-    controlsWrap.appendChild(spinToggleBtn);
-  }
-  if (genderBadge && controlsWrap && genderBadge.parentElement !== controlsWrap) {
-    controlsWrap.appendChild(genderBadge);
-  }
 
   let hoverChip = mount.querySelector('.physique-hover-chip');
   if (!hoverChip) {
@@ -766,8 +766,12 @@ export function initPhysique3D() {
   } catch (err) {
     console.error('[Shareera 3D] WebGL initialization failed:', err);
     if (placeholder) placeholder.hidden = false;
+    showGlobalErrorBanner('SW-3D-302', 8000);
+    emitBootReady({ mode: 'webgl-unavailable' });
     return null;
   }
+
+  emitBootProgress(18, 'Initializing 3D Shareera stage...');
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -821,6 +825,37 @@ export function initPhysique3D() {
   let isPopupOpen = false;
   let activeMuscleObj = null;
   let weeklySnapshot = getAllWeeklyMuscleStats();
+  let initialBootSignaled = false;
+
+  function syncDockState() {
+    const isHeatmap = viewMode === 'heatmap';
+
+    if (modeToggleBtn) {
+      modeToggleBtn.classList.toggle('active', isHeatmap);
+      modeToggleBtn.setAttribute('aria-pressed', String(isHeatmap));
+      modeToggleBtn.dataset.tooltip = isHeatmap ? 'Switch to Inspect Mode' : '7-Day Volume Heatmap';
+    }
+
+    if (spinToggleBtn) {
+      spinToggleBtn.classList.toggle('is-paused', userPausedSpin);
+      spinToggleBtn.setAttribute('aria-pressed', String(userPausedSpin));
+      spinToggleBtn.dataset.tooltip = userPausedSpin ? 'Resume Turntable' : 'Pause Turntable';
+    }
+
+    if (genderToggleBtn) {
+      genderToggleBtn.dataset.gender = currentGender;
+      genderToggleBtn.dataset.tooltip =
+        currentGender === 'female' ? 'Switch to Male Model' : 'Switch to Female Model';
+    }
+
+    if (genderBadge) {
+      genderBadge.textContent = currentGender === 'female' ? 'Female Model' : 'Male Model';
+    }
+    stageHost.dataset.gender = currentGender;
+
+    mount.classList.toggle('heatmap-active', isHeatmap);
+    if (heatmapBar) heatmapBar.hidden = !isHeatmap;
+  }
 
   function renderRightRailFocusCard() {
     if (!focusBarsHost) return;
@@ -900,14 +935,6 @@ export function initPhysique3D() {
     renderRightRailFocusCard();
   }
 
-  function syncModeButtons() {
-    const isHeatmap = viewMode === 'heatmap';
-    inspectModeBtn?.classList.toggle('active', !isHeatmap);
-    heatmapModeBtn?.classList.toggle('active', isHeatmap);
-    mount.classList.toggle('heatmap-active', isHeatmap);
-    if (heatmapBar) heatmapBar.hidden = !isHeatmap;
-  }
-
   function setViewMode(nextMode) {
     viewMode = nextMode === 'heatmap' ? 'heatmap' : 'inspect';
     try {
@@ -915,7 +942,7 @@ export function initPhysique3D() {
     } catch {
       // ignore
     }
-    syncModeButtons();
+    syncDockState();
     refreshWeeklySnapshot();
     applyHighlightColors();
   }
@@ -1039,22 +1066,41 @@ export function initPhysique3D() {
   }
 
   let loadToken = 0;
-  async function loadPhysique(gender) {
+  async function loadPhysique(gender, isInitial = false) {
     const token = ++loadToken;
     currentGender = gender === 'female' ? 'female' : 'male';
     palette = getThemePalette();
     hoveredMuscleId = null;
     hoverChip.classList.remove('visible');
+    syncDockState();
 
-    const customGlb = await tryLoadCustomGlb(currentGender, palette);
+    const customGlb = await tryLoadCustomGlb(currentGender, palette, isInitial);
     if (token !== loadToken) return;
 
     disposeActiveRig();
-    activeRig = customGlb || buildSculptedPhysique(currentGender, palette);
+    if (customGlb) {
+      activeRig = customGlb;
+    } else {
+      activeRig = buildSculptedPhysique(currentGender, palette);
+      showGlobalErrorBanner('SW-3D-301', 6000);
+    }
+
     turntable.add(activeRig.root);
     refreshWeeklySnapshot();
     applyHighlightColors();
     syncSize();
+
+    // Render one synchronous frame before lifting the boot loader so the 3D model is already visible
+    controls.update();
+    renderer.render(scene, camera);
+
+    if (!initialBootSignaled) {
+      initialBootSignaled = true;
+      emitBootProgress(100, 'Shareera Atlas ready');
+      requestAnimationFrame(() => {
+        emitBootReady({ mode: activeRig.mode, gender: currentGender });
+      });
+    }
   }
 
   function openQuickLogWithExercise(exName) {
@@ -1234,18 +1280,26 @@ export function initPhysique3D() {
     isDragging = false;
   });
 
-  spinToggleBtn?.addEventListener('click', () => {
-    userPausedSpin = !userPausedSpin;
-    spinToggleBtn.textContent = userPausedSpin ? 'Spin' : 'Pause';
+  // Floating Icon Dock bindings
+  modeToggleBtn?.addEventListener('click', () => {
+    setViewMode(viewMode === 'heatmap' ? 'inspect' : 'heatmap');
   });
 
-  inspectModeBtn?.addEventListener('click', () => setViewMode('inspect'));
-  heatmapModeBtn?.addEventListener('click', () => setViewMode('heatmap'));
+  spinToggleBtn?.addEventListener('click', () => {
+    userPausedSpin = !userPausedSpin;
+    syncDockState();
+  });
+
+  genderToggleBtn?.addEventListener('click', () => {
+    const nextGender = currentGender === 'female' ? 'male' : 'female';
+    loadPhysique(nextGender, false);
+    window.dispatchEvent(new CustomEvent('swasthya:gender-preview', { detail: { gender: nextGender } }));
+  });
 
   window.addEventListener('swasthya:gender-preview', (e) => {
     const nextGender = e.detail?.gender;
     if (nextGender && nextGender !== currentGender) {
-      loadPhysique(nextGender);
+      loadPhysique(nextGender, false);
     }
   });
 
@@ -1264,7 +1318,6 @@ export function initPhysique3D() {
     attributeFilter: ['data-theme']
   });
 
-  // Aspect-aware camera framing: guarantees full head-to-toe & A-pose arm visibility across laptop ratios
   const camOffset = new THREE.Vector3();
   function syncSize() {
     const w = mount.clientWidth || 420;
@@ -1297,7 +1350,7 @@ export function initPhysique3D() {
     visObserver.observe(homeView, { attributes: true, attributeFilter: ['hidden', 'class'] });
   }
   syncSize();
-  syncModeButtons();
+  syncDockState();
 
   let lastTime = performance.now();
   function animate(now) {
@@ -1315,11 +1368,11 @@ export function initPhysique3D() {
     renderer.render(scene, camera);
   }
 
-  loadPhysique(currentGender);
+  loadPhysique(currentGender, true);
   requestAnimationFrame(animate);
 
   physiqueInstance = {
-    setGender: loadPhysique,
+    setGender: (g) => loadPhysique(g, false),
     openMuscle: openMuscleSheet,
     setViewMode,
     refreshHeatmap: handleLogRefresh

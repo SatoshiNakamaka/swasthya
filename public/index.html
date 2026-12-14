@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#fff8f0" id="metaThemeColor" />
+  <meta name="theme-color" content="#f8f5f0" id="metaThemeColor" />
   <title>Swasthya — Vyayam &amp; Ahar</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,11 +30,181 @@
   }
   </script>
 </head>
-<body data-mode="vyayam" data-view="home">
-  <!-- Lightweight hidden curtain hook (keeps app.js switcher compatible without jarring full-screen animation) -->
-  <div class="mode-curtain" id="modeCurtain" aria-hidden="true" hidden>
-    <span id="curtainKicker"></span>
-    <span id="curtainLabel"></span>
+<body data-mode="vyayam" data-view="home" class="is-booting">
+
+  <!-- ==================== FULL-SCREEN IMMERSIVE BOOT LOADER (MASKS 3D LOAD) ==================== -->
+  <div class="boot-loader" id="swasthyaBootLoader" role="status" aria-live="polite" aria-label="Loading Swasthya">
+    <div class="boot-ambient" aria-hidden="true">
+      <svg class="boot-mandala" viewBox="0 0 420 420" fill="none">
+        <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 10" />
+        <circle cx="210" cy="210" r="152" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+        <circle cx="210" cy="210" r="108" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 8" />
+        <path d="M210 14V406M14 210H406" stroke="currentColor" stroke-width="0.5" opacity="0.28" />
+      </svg>
+    </div>
+
+    <div class="boot-core">
+      <div class="boot-brand">
+        <img src="./logo.svg" alt="Swasthya" class="boot-logo" />
+        <div>
+          <span class="boot-sanskrit">स्वास्थ्य • AKHADA PRECISION</span>
+          <strong class="boot-title">Swasthya</strong>
+        </div>
+      </div>
+
+      <div class="boot-info-card" id="bootInfoCard">
+        <span class="boot-info-tag" id="bootInfoTag">Biomechanics</span>
+        <h2 class="boot-info-title" id="bootInfoTitle">3-1-X Eccentric Control</h2>
+        <p class="boot-info-body" id="bootInfoBody">A controlled 3-second lowering phase increases mechanical tension per rep while protecting tendons and joints.</p>
+      </div>
+
+      <div class="boot-progress-wrap">
+        <div class="boot-progress-meta">
+          <span id="bootStatusText">Preparing 3D Shareera Atlas...</span>
+          <strong id="bootProgressPct">12%</strong>
+        </div>
+        <div class="boot-progress-track">
+          <div class="boot-progress-fill" id="bootProgressBar" style="width:12%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN MINIMALIST LOGIN / SIGNUP SCREEN ==================== -->
+  <section class="auth-screen" id="swasthyaAuthScreen" aria-hidden="true" hidden>
+    <div class="auth-float-bg" aria-hidden="true">
+      <!-- Floating minimalist geometric vectors -->
+      <svg class="auth-vec auth-vec-mandala" viewBox="0 0 360 360" fill="none">
+        <circle cx="180" cy="180" r="164" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9" />
+        <circle cx="180" cy="180" r="120" stroke="currentColor" stroke-width="0.9" />
+        <circle cx="180" cy="180" r="76" stroke="currentColor" stroke-width="0.8" stroke-dasharray="5 7" />
+      </svg>
+      <svg class="auth-vec auth-vec-rings" viewBox="0 0 220 220" fill="none">
+        <circle cx="110" cy="110" r="90" stroke="currentColor" stroke-width="1.2" stroke-dasharray="140 60" stroke-linecap="round" />
+        <circle cx="110" cy="110" r="64" stroke="currentColor" stroke-width="1.1" stroke-dasharray="90 50" stroke-linecap="round" opacity="0.65" />
+      </svg>
+      <svg class="auth-vec auth-vec-wave" viewBox="0 0 320 96" fill="none">
+        <path d="M8 62 C52 62, 68 20, 108 20 C148 20, 158 76, 198 76 C238 76, 256 30, 312 30" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        <circle cx="108" cy="20" r="4" fill="currentColor" />
+        <circle cx="198" cy="76" r="4" fill="currentColor" />
+        <circle cx="312" cy="30" r="4" fill="currentColor" />
+      </svg>
+    </div>
+
+    <div class="auth-topbar">
+      <div class="brand">
+        <img src="./logo.svg" alt="Swasthya Logo" class="brand-logo" />
+        <span class="brand-wordmark"><strong>Swasthya</strong></span>
+      </div>
+      <div class="auth-topbar-right">
+        <button type="button" class="btn btn-ghost btn-sm" id="authThemeToggleBtn" aria-label="Toggle Light or Dark Theme">Theme</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="authGuestBtn">Continue Offline ›</button>
+      </div>
+    </div>
+
+    <div class="auth-shell">
+      <!-- Left Showcase: Minimalist Infographics -->
+      <div class="auth-showcase">
+        <span class="kicker-quiet">स्वास्थ्य • Vyayam &amp; Ahar</span>
+        <h1 class="auth-hero-title">Empirical Indian<br/>Training &amp; Nutrition.</h1>
+        <p class="auth-hero-sub">Built for lifters and athletes who track real home-cooked portions, progressive overload, and weekly muscle recovery without bloat.</p>
+
+        <div class="auth-infographics">
+          <article class="auth-info-tile">
+            <div class="auth-info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v13M7 10l5 2 5-2M9 21l3-6 3 6"/></svg>
+            </div>
+            <div>
+              <strong>14-Zone 3D Shareera Heatmap</strong>
+              <small>Live 7-day volume mapped onto your physique with tempo &amp; form cues.</small>
+            </div>
+          </article>
+
+          <article class="auth-info-tile">
+            <div class="auth-info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13a8 8 0 0 0 16 0H4Z"/><path d="M8 9c0-2 1-3 2-4M14 9c0-2 1-3 2-4"/></svg>
+            </div>
+            <div>
+              <strong>IFCT 2017 + Tadka Precision</strong>
+              <small>Roti, katori &amp; mudde portions, protein density scores, and 1-tap Regular Thalis.</small>
+            </div>
+          </article>
+
+          <article class="auth-info-tile">
+            <div class="auth-info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
+            </div>
+            <div>
+              <strong>Double Progression &amp; Sadhana Graphs</strong>
+              <small>Auto-prefilled sessions, Akhada conditioning, and cloud D1 sync across devices.</small>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Right Form Card -->
+      <div class="auth-card">
+        <div class="auth-mode-tabs" role="tablist" aria-label="Account Mode">
+          <button type="button" class="auth-tab-btn active" id="authTabLogin" data-auth-mode="login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab-btn" id="authTabSignup" data-auth-mode="signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div class="auth-card-head">
+          <h2 id="authFormHeading">Welcome back</h2>
+          <p class="muted" id="authFormSub">Sign in to sync your workouts, Thalis, and Sadhana history.</p>
+        </div>
+
+        <div class="sw-auth-error" id="authErrorBox" role="alert" hidden></div>
+
+        <form id="swasthyaAuthForm" class="auth-form" novalidate>
+          <label class="auth-field" id="authNameWrap" hidden>
+            <span>Display Name</span>
+            <input type="text" id="authNameInput" autocomplete="name" placeholder="e.g., Mahi" />
+          </label>
+
+          <label class="auth-field">
+            <span>Email Address</span>
+            <input type="email" id="authEmailInput" autocomplete="email" placeholder="you@example.com" required />
+          </label>
+
+          <label class="auth-field">
+            <span>Password</span>
+            <div class="auth-pass-wrap">
+              <input type="password" id="authPasswordInput" autocomplete="current-password" placeholder="Enter your password" required />
+              <button type="button" class="auth-eye-btn" id="authTogglePassBtn" aria-label="Show password">Show</button>
+            </div>
+          </label>
+
+          <div class="auth-strength-wrap" id="authStrengthWrap" hidden>
+            <div class="auth-strength-track"><i id="authStrengthBar"></i></div>
+            <small id="authStrengthText">Use 8+ chars with upper, lower, and a number or symbol</small>
+          </div>
+
+          <label class="auth-field" id="authConfirmWrap" hidden>
+            <span>Confirm Password</span>
+            <input type="password" id="authConfirmInput" autocomplete="new-password" placeholder="Re-enter password" />
+          </label>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="authSubmitBtn">Sign In to Swasthya</button>
+        </form>
+
+        <div class="auth-card-foot">
+          <small class="muted">Your local logs stay stored on this device even if you continue offline.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REALM SWITCH CURTAIN (AHAR ↔ VYAYAM ↔ HOME) ==================== -->
+  <div class="mode-curtain" id="modeCurtain" aria-hidden="true">
+    <div class="curtain-inner">
+      <svg class="curtain-ring" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+        <circle cx="90" cy="90" r="80" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" />
+        <circle cx="90" cy="90" r="56" stroke="currentColor" stroke-width="1" opacity="0.6" />
+      </svg>
+      <span class="curtain-kicker" id="curtainKicker">व्यायाम • TRAINING</span>
+      <strong class="curtain-label" id="curtainLabel">Vyayam</strong>
+    </div>
   </div>
 
   <!-- Minimalist Ambient Backdrop -->
@@ -66,6 +236,7 @@
       </nav>
 
       <div class="topbar-controls">
+        <button type="button" class="btn btn-ghost btn-sm topbar-auth-btn" id="openAuthScreenBtn" title="Account & Cloud Sync">Sign In</button>
         <div class="theme-switch" id="themeSwitch" role="group" aria-label="Color Theme">
           <button type="button" class="theme-btn" data-theme-choice="light" title="Light Mode" aria-label="Light Mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -114,11 +285,11 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 0: HOME (3-COLUMN DESKTOP COCKPIT + SEAMLESS 3D CENTER) ==================== -->
+  <!-- ==================== VIEW 0: HOME (TOP-ALIGNED 3-COLUMN COCKPIT + SEAMLESS 3D CENTER) ==================== -->
   <main id="homeView" class="realm-view active-view">
     <section class="home-shell container">
       <div class="home-grid home-cockpit">
-        <!-- LEFT RAIL: Daily Balance Rings + Today's Discipline -->
+        <!-- LEFT RAIL: Top-aligned right beneath Namaste — zero dead vertical gaps -->
         <aside class="home-rail home-rail-left">
           <div class="minimal-card home-rings-card">
             <div class="minimal-card-head">
@@ -130,7 +301,6 @@
             </div>
 
             <div class="home-rings-row">
-              <!-- Ring 1: Calories -->
               <div class="ring-metric">
                 <div class="ring-wrap">
                   <svg class="ring-svg" viewBox="0 0 88 88">
@@ -143,7 +313,6 @@
                 <small class="ring-sub" id="homeKcalSub">/ 2400 kcal</small>
               </div>
 
-              <!-- Ring 2: Protein -->
               <div class="ring-metric">
                 <div class="ring-wrap">
                   <svg class="ring-svg" viewBox="0 0 88 88">
@@ -156,7 +325,6 @@
                 <small class="ring-sub" id="homeProSub">/ 150g</small>
               </div>
 
-              <!-- Ring 3: Hydration -->
               <div class="ring-metric">
                 <div class="ring-wrap">
                   <svg class="ring-svg" viewBox="0 0 88 88">
@@ -196,13 +364,43 @@
               </div>
             </div>
           </div>
+
+          <!-- Compact 7-Day Sadhana Consistency Card (balances left rail height cleanly) -->
+          <div class="minimal-card home-sadhana-card" id="homeWeekConsistencyCard">
+            <div class="minimal-card-head" style="margin-bottom:10px;">
+              <div>
+                <span class="kicker-quiet">7-Day Sadhana</span>
+                <h2 class="minimal-title">Weekly Rhythm</h2>
+              </div>
+              <span class="streak-pill" id="homeSadhanaRatioBadge">0 / 7d</span>
+            </div>
+            <div class="sadhana-dots-row" id="homeSadhanaDots"></div>
+            <div class="sadhana-card-foot">
+              <span class="muted" id="homeSadhanaAvgText">Log Vyayam or Ahar to track weekly rhythm</span>
+            </div>
+          </div>
         </aside>
 
-        <!-- CENTERPIECE: Seamless Frameless 3D Revolving Shareera Stage -->
+        <!-- CENTERPIECE: Seamless Frameless 3D Revolving Shareera Stage (No bulky top text menu) -->
         <div class="physique-stage-card physique-stage-seamless" id="physiqueStageHost">
-          <div class="physique-stage-top">
-            <span class="kicker-quiet stage-kicker-label">Shareera • Atlas</span>
-            <span class="physique-gender-pill" id="homeGenderBadge">Male Model</span>
+          <!-- Hidden compatibility anchor for home-shell.js gender switcher -->
+          <span class="sr-only" id="homeGenderBadge">Male Model</span>
+
+          <!-- Floating Minimalist Icon Dock (positioned cleanly to the right edge of the stage) -->
+          <div class="shareera-icon-dock" id="shareeraIconDock" role="toolbar" aria-label="3D Shareera Controls">
+            <button type="button" class="stage-icon-btn" id="shareeraModeToggleBtn" data-tooltip="7-Day Volume Heatmap" aria-label="Toggle 7-Day Volume Heatmap" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.2-3 6.2-3 10a5 5 0 0 0 10 0c0-3.2-2.2-5.4-3-7.5-.7 1.8-2 2.4-2.5 2.4 0-1.8-.3-3.5-1.5-4.9Z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18"/></svg>
+            </button>
+
+            <button type="button" class="stage-icon-btn" id="physiqueSpinToggleBtn" data-tooltip="Pause Turntable" aria-label="Pause or resume rotation" aria-pressed="false">
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+            </button>
+
+            <button type="button" class="stage-icon-btn" id="shareeraGenderToggleBtn" data-tooltip="Switch Male / Female" aria-label="Switch 3D physique model">
+              <svg class="icon-male" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4M15 5h4v4"/></svg>
+              <svg class="icon-female" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg>
+            </button>
           </div>
 
           <div class="physique-canvas-mount" id="physiqueCanvasMount">
@@ -922,7 +1120,6 @@
           <button type="button" class="unit-mode-btn" id="dbTabFood" data-db-tab="food">Add Food / Ingredient</button>
         </div>
 
-        <!-- Tab 1: Add Exercise -->
         <div id="dbPanelExercise" class="custom-db-panel" style="margin-top:14px;">
           <div class="custom-db-head">
             <div>
@@ -978,7 +1175,6 @@
           </form>
         </div>
 
-        <!-- Tab 2: Add Food -->
         <div id="dbPanelFood" class="custom-db-panel" style="margin-top:14px;" hidden>
           <div class="custom-db-head">
             <div>
@@ -1152,7 +1348,6 @@
     </div>
   </div>
 
-  <!-- Interactive Chart Tooltip -->
   <div class="chart-tooltip" id="chartTooltip" hidden></div>
 
   <!-- ==================== FOCUS SHEET 10: FULL MONTHLY CALENDAR ==================== -->
@@ -1174,5 +1369,6 @@
 
   <script type="module" src="./js/app.js"></script>
   <script type="module" src="./js/physique-3d.js"></script>
+  <script type="module" src="./js/ux-motion.js"></script>
 </body>
 </html>
