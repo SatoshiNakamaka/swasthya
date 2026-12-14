@@ -1,5 +1,5 @@
 // Swasthya Shareera — Seamless Centerpiece 3D Physique, Floating Icon Dock,
-// Live 7-Day Volume Heatmap, Streamed GLB Progress & Deterministic Camera Framing (Three.js)
+// Live 7-Day Volume Heatmap (Calibrated Anatomy), Streamed GLB Progress & Deterministic Framing
 
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -128,44 +128,71 @@ function createPedestalRing(palette) {
   return { ringMesh: group, ringMat, extraMats: [outerMat] };
 }
 
+// Calibrated 14-zone anatomical classifier (ny: 0 = soles, 1 = crown; ax = |x|/height; nz = front-facing normal)
 function classifySingleMeshVertex(ny, ax, nz) {
-  if (ny > 0.825 || ny < 0.055) return null;
+  // Exclude head/hair-bun above neck base and feet/ankles at bottom
+  if (ny > 0.865 || ny < 0.070) return null;
 
-  if (ny >= 0.72 && ny <= 0.825 && ax >= 0.085) return 'shoulders';
-  if (ny >= 0.59 && ny < 0.72 && ax >= 0.115) {
+  // 1. ARMS & HANDS (checked first by lateral distance ax so limbs stay cleanly separated from torso)
+  if (ny >= 0.765 && ny <= 0.860 && ax >= 0.095) {
+    return 'shoulders';
+  }
+  if (ny >= 0.650 && ny < 0.765 && ax >= 0.118) {
     return nz >= -0.05 ? 'biceps' : 'triceps';
   }
-  if (ny >= 0.44 && ny < 0.59 && ax >= 0.145) {
-    if (ax > 0.238 && ny < 0.49) return null;
+  if (ny >= 0.545 && ny < 0.650 && ax >= 0.142) {
     return 'forearms';
   }
+  // Explicit hand / wrist / palm exclusion zone in A-pose
+  if (ny >= 0.360 && ny < 0.545 && ax >= 0.135) {
+    return null;
+  }
 
-  if (ny >= 0.755 && ny <= 0.825) {
-    if (ax < 0.044 && nz > 0.25) return null;
+  // 2. UPPER TRAPS & NECK LINE (exclude front throat/chin)
+  if (ny >= 0.805 && ny <= 0.865) {
+    if (ax < 0.048 && nz > 0.15) return null;
     return 'traps';
   }
 
-  if (ny >= 0.645 && ny < 0.755) {
-    if (nz >= 0.05) return 'chest';
-    if (ny >= 0.725 && ax < 0.072) return 'traps';
+  // 3. CHEST, MID-TRAPS & UPPER LATS (chest terminates cleanly at lower pec line above upper abs)
+  if (ny >= 0.705 && ny < 0.805) {
+    if (nz >= 0.08) return 'chest';
+    if (ny >= 0.760 && ax < 0.075) return 'traps';
     return 'lats';
   }
 
-  if (ny >= 0.525 && ny < 0.645) {
-    if (nz < -0.25) return 'lower_back';
-    if (ax >= 0.062 && nz < 0.65) return 'obliques';
+  // 4. LOWER LATS & UPPER CORE TRANSITION
+  if (ny >= 0.665 && ny < 0.705) {
+    if (nz < -0.05) return 'lats';
+    if (ax >= 0.064 && nz < 0.62) return 'obliques';
     return 'abs';
   }
 
-  if (ny >= 0.445 && ny < 0.525) {
-    if (nz < -0.1) return 'glutes';
-    return ny >= 0.495 ? 'abs' : 'quads';
+  // 5. MID CORE, OBLIQUES & LOWER BACK (ERECTORS)
+  if (ny >= 0.575 && ny < 0.665) {
+    if (nz < -0.20) return 'lower_back';
+    if (ax >= 0.064 && nz < 0.62) return 'obliques';
+    return 'abs';
   }
 
-  if (ny >= 0.255 && ny < 0.445) {
+  // 6. LOWER ABS & UPPER GLUTES
+  if (ny >= 0.525 && ny < 0.575) {
+    if (nz < -0.08) return 'glutes';
+    if (ax >= 0.066 && nz < 0.55) return 'obliques';
+    return 'abs';
+  }
+
+  // 7. LOWER GLUTES & UPPER QUADS
+  if (ny >= 0.475 && ny < 0.525) {
+    return nz < -0.08 ? 'glutes' : 'quads';
+  }
+
+  // 8. THIGHS (QUADS & HAMSTRINGS)
+  if (ny >= 0.280 && ny < 0.475) {
     return nz >= -0.05 ? 'quads' : 'hamstrings';
   }
 
+  // 9. CALVES
   return 'calves';
 }
 
@@ -1072,7 +1099,7 @@ export function initPhysique3D() {
     rimLight.color.setHex(palette.rimLight);
   }
 
-  // Deterministic bounding-box camera fit: eliminates random zoom-in across loads & resizes
+  // Deterministic bounding-box camera fit
   const camOffset = new THREE.Vector3();
   function syncSize(forceReframe = false) {
     if (homeView && homeView.hidden) return false;
@@ -1081,7 +1108,6 @@ export function initPhysique3D() {
     const w = Math.round(rect.width);
     const h = Math.round(rect.height);
 
-    // Ignore collapsed/unlaid-out transient frames
     if (w < 80 || h < 80) return false;
 
     const sizeChanged = w !== lastValidWidth || h !== lastValidHeight;
@@ -1099,7 +1125,6 @@ export function initPhysique3D() {
     const vFovHalfRad = THREE.MathUtils.degToRad(CAMERA_FOV * 0.5);
     const tanHalfV = Math.tan(vFovHalfRad);
 
-    // Fit full height (head-to-feet + 16% breathing room) and full width (A-pose arms + 22% room)
     const distVertical = (bounds.y * 1.16) / (2 * tanHalfV);
     const distHorizontal = (bounds.x * 1.22) / (2 * tanHalfV * Math.max(aspect, 0.45));
     const idealDist = Math.max(distVertical, distHorizontal) + bounds.z * 0.32;
@@ -1143,7 +1168,6 @@ export function initPhysique3D() {
     refreshWeeklySnapshot();
     applyHighlightColors();
 
-    // Force an exact bounding-box reframe and render one frame before revealing
     if (syncSize(true)) {
       renderer.render(scene, camera);
     }
@@ -1367,7 +1391,6 @@ export function initPhysique3D() {
   window.addEventListener('swasthya:logs-updated', handleLogRefresh);
   window.addEventListener('swasthya:workout-logged', handleLogRefresh);
 
-  // Re-frame cleanly after boot completes, auth closes, or viewport resizes
   window.addEventListener('swasthya:boot-complete', () => {
     requestAnimationFrame(() => syncSize(true));
   });
@@ -1415,7 +1438,6 @@ export function initPhysique3D() {
 
     if (document.hidden || (homeView && homeView.hidden)) return;
 
-    // Catch any late layout stabilization without zooming
     if (lastValidWidth === 0 || lastValidHeight === 0) {
       syncSize(true);
     }

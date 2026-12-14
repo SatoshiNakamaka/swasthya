@@ -1,8 +1,10 @@
 // Complete Swasthya Food & Ingredient Database (IFCT India + Global Staples)
 // Includes Grams & Count/Size portions, Protein-Density Engine, Empirical Nutrition Notes,
-// live remote search, and validated custom DB additions.
+// inline rename helpers for saved/custom foods, live remote search, and strict macro validation.
 
 const CUSTOM_DB_FOODS_KEY = 'swasthya_custom_db_foods_v1';
+const LEGACY_CUSTOM_DB_FOODS_KEY = 'desi_akhada_custom_db_foods_v1';
+const SAVED_DISHES_KEY = 'desi_akhada_saved_foods_v1';
 
 export const FOOD_DB_CATEGORIES = [
   'Protein',
@@ -391,15 +393,26 @@ export function getProteinDensity(nu) {
   return { per100Kcal, tier: 'carb', label: 'Carb-Dominant', shortLabel };
 }
 
-// ==================== CUSTOM USER DATABASE FOODS (STRICT MACRO VALIDATION) ====================
+// ==================== CUSTOM USER DATABASE FOODS & INLINE RENAME ====================
 export function loadCustomDbFoods() {
-  try {
-    const raw = localStorage.getItem(CUSTOM_DB_FOODS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+  const seen = new Set();
+  const merged = [];
+
+  for (const key of [CUSTOM_DB_FOODS_KEY, LEGACY_CUSTOM_DB_FOODS_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) continue;
+      for (const item of parsed) {
+        if (!item?.id || seen.has(item.id)) continue;
+        seen.add(item.id);
+        merged.push(item);
+      }
+    } catch {
+      // ignore malformed storage
+    }
   }
+  return merged;
 }
 
 export function getAllLocalFoods() {
@@ -541,12 +554,92 @@ export function validateAndSaveCustomDbFood(input) {
   return { ok: true, food: entry };
 }
 
-export function deleteCustomDbFood(id) {
-  const list = loadCustomDbFoods().filter((item) => item.id !== id);
+export function renameCustomDbFood(idOrOldName, nextNameRaw) {
+  const cleanName = String(nextNameRaw || '').trim().slice(0, 64);
+  if (cleanName.length < 2) {
+    return { ok: false, error: 'Name must be at least 2 characters.' };
+  }
+
+  const targetKey = String(idOrOldName || '').trim();
+  const targetLower = targetKey.toLowerCase();
+  let updatedFood = null;
+
+  for (const storeKey of [CUSTOM_DB_FOODS_KEY, LEGACY_CUSTOM_DB_FOODS_KEY]) {
+    try {
+      const raw = localStorage.getItem(storeKey);
+      if (!raw) continue;
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) continue;
+
+      let touched = false;
+      for (const item of list) {
+        if (!item) continue;
+        if (item.id === targetKey || String(item.name || '').trim().toLowerCase() === targetLower) {
+          item.name = cleanName;
+          updatedFood = item;
+          touched = true;
+        }
+      }
+      if (touched) {
+        localStorage.setItem(storeKey, JSON.stringify(list));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  if (!updatedFood) {
+    return { ok: false, error: 'Custom food not found.' };
+  }
+
+  window.dispatchEvent(new CustomEvent('swasthya:foods-updated', { detail: { food: updatedFood } }));
+  return { ok: true, food: updatedFood };
+}
+
+export function renameSavedDish(idOrOldName, nextNameRaw) {
+  const cleanName = String(nextNameRaw || '').trim().slice(0, 64);
+  if (cleanName.length < 2) {
+    return { ok: false, error: 'Dish name must be at least 2 characters.' };
+  }
+
+  const targetKey = String(idOrOldName || '').trim();
+  const targetLower = targetKey.toLowerCase();
+
   try {
-    localStorage.setItem(CUSTOM_DB_FOODS_KEY, JSON.stringify(list));
+    const raw = localStorage.getItem(SAVED_DISHES_KEY);
+    if (!raw) return { ok: false, error: 'Saved dish not found.' };
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return { ok: false, error: 'Saved dish list is invalid.' };
+
+    let updated = null;
+    for (const item of list) {
+      if (!item) continue;
+      if (item.id === targetKey || String(item.name || '').trim().toLowerCase() === targetLower) {
+        item.name = cleanName;
+        updated = item;
+      }
+    }
+
+    if (!updated) return { ok: false, error: 'Saved dish not found.' };
+    localStorage.setItem(SAVED_DISHES_KEY, JSON.stringify(list));
+    window.dispatchEvent(new CustomEvent('swasthya:foods-updated', { detail: { food: updated } }));
+    return { ok: true, food: updated };
   } catch {
-    // ignore
+    return { ok: false, error: 'Could not rename saved dish.' };
+  }
+}
+
+export function deleteCustomDbFood(id) {
+  for (const storeKey of [CUSTOM_DB_FOODS_KEY, LEGACY_CUSTOM_DB_FOODS_KEY]) {
+    try {
+      const raw = localStorage.getItem(storeKey);
+      if (!raw) continue;
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) continue;
+      localStorage.setItem(storeKey, JSON.stringify(list.filter((item) => item?.id !== id)));
+    } catch {
+      // ignore
+    }
   }
 }
 

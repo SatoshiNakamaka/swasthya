@@ -1,14 +1,17 @@
 // Swasthya Daily Vyayam & Ahar Logs — Complete Engine
-// Includes Double Progression, Akhada/Sport Presets, Biomechanics Drawer,
-// Protein-Density Tags, 1-Tap Repeat Yesterday, Saved Regular Thalis,
-// Empirical Indian Nutrition Notes, Week Strip, Hydration Bars, Calendar & Day Summary
+// Includes Strength vs. Duration Workout Modes, Double Progression, Akhada/Sport Presets,
+// Biomechanics Drawer, Custom Meal Composer, Click-to-Rename Saved Foods & Meals,
+// Protein-Density Tags, 1-Tap Repeat Yesterday, Empirical Nutrition Notes & Day Summary.
 
 import {
   DAILY_VALUES,
   MICRO_META,
   AHAR_NUTRITION_NOTES,
+  getAllLocalFoods,
   getProteinDensity,
   getPortionConfig,
+  renameCustomDbFood,
+  renameSavedDish,
   scaleNutrients,
   sumNutrients
 } from './ahar.js';
@@ -17,6 +20,7 @@ import { matchPrimaryMuscleForExercise } from './muscle-data.js';
 const LOGS_STORAGE_KEY = 'desi_akhada_daily_logs_v1';
 const PROFILE_KEY = 'desi_akhada_profile_v1';
 const THALIS_STORAGE_KEY = 'swasthya_saved_thalis_v1';
+const SAVED_DISHES_KEY = 'desi_akhada_saved_foods_v1';
 const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Pre/Post-Workout', 'Dinner'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
@@ -25,356 +29,20 @@ const MONTHS = [
 ];
 
 const QUICK_ACTIVITY_PRESETS = [
-  { label: 'Sadharan Dand', akhada: 'Akhada Push', sets: 3, reps: 15, unit: 'reps', weightKg: 0, kind: 'akhada' },
-  { label: 'Sadharan Baithak', akhada: 'Akhada Squat', sets: 3, reps: 25, unit: 'reps', weightKg: 0, kind: 'akhada' },
-  { label: 'Mugdar Swings', akhada: 'Club Conditioning', sets: 3, reps: 20, unit: 'reps', weightKg: 6, kind: 'akhada' },
-  { label: 'Gada 360°', akhada: 'Mace Flow', sets: 3, reps: 12, unit: 'reps', weightKg: 8, kind: 'akhada' },
-  { label: 'Surya Namaskar', akhada: 'Prana Flow', sets: 1, reps: 12, unit: 'reps', weightKg: 0, kind: 'akhada' },
-  { label: 'Badminton', akhada: 'Court Sport', sets: 1, reps: 45, unit: 'min', weightKg: 0, kind: 'sport' },
-  { label: 'Cycling', akhada: 'Cardio', sets: 1, reps: 30, unit: 'min', weightKg: 0, kind: 'sport' },
-  { label: 'Skipping', akhada: 'Footwork Cardio', sets: 3, reps: 5, unit: 'min', weightKg: 0, kind: 'sport' },
-  { label: 'Running', akhada: 'Endurance', sets: 1, reps: 20, unit: 'min', weightKg: 0, kind: 'sport' }
+  { label: 'Sadharan Dand', akhada: 'Akhada Push', mode: 'strength', sets: 3, reps: 15, unit: 'reps', weightKg: 0, kind: 'akhada' },
+  { label: 'Sadharan Baithak', akhada: 'Akhada Squat', mode: 'strength', sets: 3, reps: 25, unit: 'reps', weightKg: 0, kind: 'akhada' },
+  { label: 'Mugdar Swings', akhada: 'Club Conditioning', mode: 'strength', sets: 3, reps: 20, unit: 'reps', weightKg: 6, kind: 'akhada' },
+  { label: 'Gada 360°', akhada: 'Mace Flow', mode: 'strength', sets: 3, reps: 12, unit: 'reps', weightKg: 8, kind: 'akhada' },
+  { label: 'Badminton', akhada: 'Court Sport', mode: 'duration', durationMin: 45, intensity: 'Hard', kind: 'sport' },
+  { label: 'Cycling', akhada: 'Cardio', mode: 'duration', durationMin: 30, distanceKm: 10, intensity: 'Moderate', kind: 'sport' },
+  { label: 'Sprinting', akhada: 'Speed Work', mode: 'duration', durationMin: 15, intensity: 'Hard', kind: 'sport' },
+  { label: 'Walking', akhada: 'Zone 2 Cardio', mode: 'duration', durationMin: 35, distanceKm: 3, intensity: 'Easy', kind: 'sport' },
+  { label: 'Skipping', akhada: 'Footwork Cardio', mode: 'duration', durationMin: 15, intensity: 'Hard', kind: 'sport' },
+  { label: 'Running', akhada: 'Endurance', mode: 'duration', durationMin: 25, distanceKm: 4, intensity: 'Moderate', kind: 'sport' }
 ];
 
 const AKHADA_KEYWORDS = ['dand', 'baithak', 'mugdar', 'gada', 'surya namaskar', 'sapate', 'mallakhamb', 'akhada'];
-const SPORT_KEYWORDS = ['badminton', 'cycling', 'running', 'skipping', 'jump rope', 'swimming', 'football', 'cricket', 'walk', 'trek', 'cardio'];
-
-function injectLogsUpgradeStyles() {
-  const existing = document.getElementById('swasthya-logs-v4-styles');
-  if (existing) return;
-  document.getElementById('swasthya-logs-v3-styles')?.remove();
-
-  const style = document.createElement('style');
-  style.id = 'swasthya-logs-v4-styles';
-  style.textContent = `
-    .vy-preset-strip,
-    .ah-thali-bar {
-      margin: 0 0 14px;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: var(--bg, #f8f5f0);
-      border: 1px solid var(--border, rgba(23,20,18,0.085));
-    }
-    .ah-thali-bar[hidden] { display: none !important; }
-    .vy-preset-head,
-    .ah-thali-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted, #6f6861);
-    }
-    .vy-preset-chips,
-    .ah-thali-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-    .vy-preset-chip,
-    .ah-repeat-btn {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong, rgba(23,20,18,0.16));
-      background: var(--surface-solid, #fff);
-      color: var(--ink, #171412);
-      font: inherit;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-    }
-    .vy-preset-chip:hover,
-    .ah-repeat-btn:hover {
-      border-color: var(--mitti, #c84b18);
-      color: var(--mitti, #c84b18);
-    }
-    .vy-preset-chip[data-kind="sport"] { border-style: dashed; }
-    .ah-thali-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 6px 4px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong, rgba(23,20,18,0.16));
-      background: var(--surface-solid, #fff);
-      font-size: 0.75rem;
-    }
-    .ah-thali-log-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ink, #171412);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ah-thali-log-btn small {
-      color: var(--muted, #6f6861);
-      font-weight: 600;
-    }
-    .ah-thali-log-btn:hover { color: var(--mitti, #c84b18); }
-    .ah-thali-del-btn {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 0;
-      background: var(--surface-soft, #f1ece4);
-      color: var(--muted, #6f6861);
-      font-size: 0.68rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ah-thali-del-btn:hover { color: var(--red, #dc2626); }
-
-    .meal-slot-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .meal-save-thali-btn {
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong, rgba(23,20,18,0.16));
-      background: var(--bg, #f8f5f0);
-      color: var(--muted, #6f6861);
-      font: inherit;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .meal-save-thali-btn:hover {
-      border-color: var(--mitti, #c84b18);
-      color: var(--mitti, #c84b18);
-    }
-    .thali-save-inline {
-      display: flex;
-      gap: 6px;
-      margin: 8px 0 6px;
-    }
-    .thali-save-inline input {
-      flex: 1;
-      min-width: 0;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong, rgba(23,20,18,0.16));
-      background: var(--surface-solid, #fff);
-      color: var(--ink, #171412);
-      font: inherit;
-      font-size: 0.78rem;
-    }
-    .slot-repeat-btn {
-      margin-top: 6px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      border: 1px dashed var(--border-strong, rgba(23,20,18,0.2));
-      background: transparent;
-      color: var(--mitti, #c84b18);
-      font: inherit;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-    }
-    .slot-repeat-btn:hover {
-      background: color-mix(in srgb, var(--mitti, #c84b18) 8%, transparent);
-    }
-
-    /* Protein-Density Tags */
-    .pd-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-    .pd-high {
-      background: var(--green-soft, rgba(21,128,61,0.12));
-      color: var(--green-ink, #166534);
-    }
-    .pd-moderate {
-      background: var(--haldi-soft, rgba(199,119,16,0.12));
-      color: var(--haldi-ink, #854d0e);
-    }
-    .pd-carb, .pd-fat, .pd-neutral {
-      background: var(--surface-soft, #f1ece4);
-      color: var(--muted, #6f6861);
-    }
-
-    .ahar-insp-density {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 0 0 10px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: var(--bg, #f8f5f0);
-      border: 1px solid var(--border, rgba(23,20,18,0.085));
-      font-size: 0.76rem;
-      color: var(--muted, #6f6861);
-    }
-    .ahar-insp-density[hidden] { display: none !important; }
-
-    /* Progressive-Disclosure Indian Nutrition Notes */
-    .ah-notes-drawer {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: var(--bg, #f8f5f0);
-      border: 1px solid var(--border, rgba(23,20,18,0.085));
-    }
-    .ah-notes-drawer summary {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--ink, #171412);
-      list-style: none;
-    }
-    .ah-notes-drawer summary::-webkit-details-marker { display: none; }
-    .ah-notes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-strong, rgba(23,20,18,0.16));
-    }
-    .ah-note-card {
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: var(--surface-solid, #fff);
-      border: 1px solid var(--border, rgba(23,20,18,0.085));
-    }
-    .ah-note-card span {
-      display: inline-block;
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mitti, #c84b18);
-      margin-bottom: 3px;
-    }
-    .ah-note-card h5 {
-      margin: 0 0 5px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--ink, #171412);
-    }
-    .ah-note-card p {
-      margin: 0;
-      font-size: 0.77rem;
-      line-height: 1.5;
-      color: var(--muted, #6f6861);
-    }
-
-    /* Vyayam Double Progression & Biomechanics */
-    .vy-dp-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--mitti, #c84b18) 10%, transparent);
-      border: 1px solid color-mix(in srgb, var(--mitti, #c84b18) 28%, transparent);
-      font-size: 0.78rem;
-      line-height: 1.4;
-      color: var(--ink, #171412);
-    }
-    .vy-dp-banner[hidden] { display: none !important; }
-    .vy-dp-text strong { color: var(--mitti, #c84b18); }
-    .vy-dp-apply-btn {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--mitti, #c84b18);
-      background: var(--mitti, #c84b18);
-      color: #fff;
-      font: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .vy-dp-apply-btn:hover { background: var(--mitti-deep, #a93b0f); }
-    .vy-bio-drawer {
-      margin: 10px 0 12px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--bg, #f8f5f0);
-      border: 1px solid var(--border, rgba(23,20,18,0.085));
-      font-size: 0.8rem;
-    }
-    .vy-bio-drawer[hidden] { display: none !important; }
-    .vy-bio-drawer summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--ink, #171412);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      list-style: none;
-    }
-    .vy-bio-drawer summary::-webkit-details-marker { display: none; }
-    .vy-bio-pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-soft, #f1ece4);
-      color: var(--mitti, #c84b18);
-      font-size: 0.7rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .vy-bio-body {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border-strong, rgba(23,20,18,0.16));
-      color: var(--muted, #6f6861);
-      line-height: 1.5;
-    }
-    .vy-bio-body p {
-      margin: 0 0 4px;
-      color: var(--ink, #171412);
-    }
-    .log-tag.tag-pr {
-      background: var(--green-soft, rgba(21,128,61,0.12)) !important;
-      color: var(--green-ink, #166534) !important;
-      border: 1px solid color-mix(in srgb, var(--green, #15803d) 30%, transparent);
-    }
-    .log-tag.tag-akhada {
-      background: var(--haldi-soft, rgba(199,119,16,0.12)) !important;
-      color: var(--haldi-ink, #854d0e) !important;
-    }
-    .log-tag.tag-sport {
-      background: color-mix(in srgb, var(--blue, #0284c7) 12%, transparent) !important;
-      color: var(--blue, #0284c7) !important;
-    }
-  `;
-  document.head.appendChild(style);
-}
+const SPORT_KEYWORDS = ['badminton', 'cycling', 'sprint', 'walking', 'walk', 'running', 'run', 'jog', 'skipping', 'jump rope', 'swimming', 'football', 'cricket', 'trek', 'stairmaster', 'cardio', 'yoga'];
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -465,6 +133,16 @@ function writeSavedThalis(list) {
   }
 }
 
+function readSavedDishes() {
+  try {
+    const raw = localStorage.getItem(SAVED_DISHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function readFallbackTargets() {
   let p = { gender: 'male', age: 26, heightCm: 175, weightKg: 75, activity: 1.55, goal: 'maintain' };
   try {
@@ -500,34 +178,55 @@ function sumLoggedFoods(foods) {
   return totals;
 }
 
+function isDurationWorkout(w) {
+  return w?.metricMode === 'duration' || w?.unit === 'min';
+}
+
 function sumWorkouts(workouts) {
   let sets = 0;
   let reps = 0;
   let holdSec = 0;
   let activeMin = 0;
+  let distanceKm = 0;
   let volumeKg = 0;
+
   for (const w of workouts) {
     const s = Number(w.sets) || 0;
     const r = Number(w.reps) || 0;
     const kg = Number(w.weightKg) || 0;
-    sets += s;
-    if (w.unit === 'sec') {
+    if (isDurationWorkout(w)) {
+      activeMin += Number(w.durationMin) || s * r;
+      distanceKm += Number(w.distanceKm) || 0;
+    } else if (w.unit === 'sec') {
+      sets += s;
       holdSec += s * r;
-    } else if (w.unit === 'min') {
-      activeMin += s * r;
     } else {
+      sets += s;
       reps += s * r;
       volumeKg += s * r * kg;
     }
   }
-  return { count: workouts.length, sets, reps, holdSec, activeMin, volumeKg: Math.round(volumeKg) };
+  return {
+    count: workouts.length,
+    sets,
+    reps,
+    holdSec,
+    activeMin: Math.round(activeMin),
+    distanceKm: Number(distanceKm.toFixed(1)),
+    volumeKg: Math.round(volumeKg)
+  };
 }
 
 function classifyWorkoutKind(w) {
   const text = `${w.exerciseName || ''} ${w.akhadaName || ''} ${w.notes || ''}`.toLowerCase();
-  if (w.unit === 'min' || SPORT_KEYWORDS.some((k) => text.includes(k))) return 'sport';
+  if (isDurationWorkout(w) || SPORT_KEYWORDS.some((k) => text.includes(k))) return 'sport';
   if (AKHADA_KEYWORDS.some((k) => text.includes(k))) return 'akhada';
   return 'strength';
+}
+
+function looksLikeDurationActivity(rawName) {
+  const lower = String(rawName || '').toLowerCase();
+  return SPORT_KEYWORDS.some((k) => lower.includes(k));
 }
 
 function renderProteinDensityBadge(nu, showRatio = false) {
@@ -538,18 +237,20 @@ function renderProteinDensityBadge(nu, showRatio = false) {
 
 function computeDoubleProgressionAdvice(prev) {
   if (!prev) return null;
+  const isDur = isDurationWorkout(prev);
   const unit = prev.unit || 'reps';
   const sets = Math.max(1, Number(prev.sets) || 1);
   const reps = Math.max(1, Number(prev.reps) || 1);
   const kg = Math.max(0, Number(prev.weightKg) || 0);
 
-  if (unit === 'min') {
-    const nextMin = reps + 5;
+  if (isDur) {
+    const prevMin = Number(prev.durationMin) || reps;
+    const nextMin = prevMin + 5;
     return {
-      headline: 'Conditioning Progression',
-      detail: `Beat last session (${reps} min) — aim for ${nextMin} min or higher intensity.`,
+      headline: 'Endurance / Sport Progression',
+      detail: `Last session was ${prevMin} min${prev.distanceKm ? ` (${prev.distanceKm} km)` : ''}. Aim for ${nextMin} min or higher pace.`,
       btnLabel: `Set ${nextMin} min`,
-      apply: { sets, reps: nextMin, unit: 'min', weightKg: kg }
+      apply: { mode: 'duration', durationMin: nextMin, distanceKm: prev.distanceKm || '', intensity: prev.intensity || 'Moderate' }
     };
   }
 
@@ -559,7 +260,7 @@ function computeDoubleProgressionAdvice(prev) {
       headline: 'Isometric Progression',
       detail: `Add +5s per set (${nextSec}s hold) while keeping bracing clean.`,
       btnLabel: `Set ${nextSec}s`,
-      apply: { sets, reps: nextSec, unit: 'sec', weightKg: kg }
+      apply: { mode: 'strength', sets, reps: nextSec, unit: 'sec', weightKg: kg }
     };
   }
 
@@ -571,7 +272,7 @@ function computeDoubleProgressionAdvice(prev) {
         headline: 'Double Progression Ready',
         detail: `You cleared ${reps} reps @ ${kg} kg. Bump load to ${nextKg} kg × ${resetReps}–${reps} reps.`,
         btnLabel: `Apply ${nextKg} kg`,
-        apply: { sets, reps: resetReps, unit: 'reps', weightKg: nextKg }
+        apply: { mode: 'strength', sets, reps: resetReps, unit: 'reps', weightKg: nextKg }
       };
     }
     const nextReps = reps + 1;
@@ -579,7 +280,7 @@ function computeDoubleProgressionAdvice(prev) {
       headline: 'Double Progression',
       detail: `Hold ${kg} kg and aim for ${nextReps} reps (+1 rep at 3-1-X tempo).`,
       btnLabel: `Set ${nextReps} reps`,
-      apply: { sets, reps: nextReps, unit: 'reps', weightKg: kg }
+      apply: { mode: 'strength', sets, reps: nextReps, unit: 'reps', weightKg: kg }
     };
   }
 
@@ -588,8 +289,55 @@ function computeDoubleProgressionAdvice(prev) {
     headline: 'Bodyweight Progression',
     detail: `Aim for ${reps + 1}–${nextBwReps} clean reps or slow the lowering phase to 3s.`,
     btnLabel: `Set ${nextBwReps} reps`,
-    apply: { sets, reps: nextBwReps, unit: 'reps', weightKg: 0 }
+    apply: { mode: 'strength', sets, reps: nextBwReps, unit: 'reps', weightKg: 0 }
   };
+}
+
+// Reusable inline click-to-rename editor
+function startInlineRename(targetEl, currentName, onCommit) {
+  if (!targetEl || targetEl.dataset.editing === '1') return;
+  targetEl.dataset.editing = '1';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'inline-rename-input';
+  input.value = currentName;
+  input.maxLength = 64;
+  input.setAttribute('aria-label', 'Rename item');
+
+  const prevHtml = targetEl.innerHTML;
+  targetEl.innerHTML = '';
+  targetEl.appendChild(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    delete targetEl.dataset.editing;
+    const nextVal = input.value.trim();
+    if (save && nextVal.length >= 2 && nextVal !== currentName) {
+      const ok = onCommit(nextVal);
+      if (ok !== false) {
+        targetEl.textContent = nextVal;
+        return;
+      }
+    }
+    targetEl.innerHTML = prevHtml;
+  };
+
+  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
 }
 
 export function initLogs({
@@ -604,8 +352,6 @@ export function initLogs({
   openSheet,
   closeSheet
 } = {}) {
-  injectLogsUpgradeStyles();
-
   let logs = readLogs();
   let savedThalis = readSavedThalis();
   const todayKey = toDateKey();
@@ -617,6 +363,7 @@ export function initLogs({
   let activeMealSlot = 'Lunch';
   let modalOpen = false;
   let modalDate = todayKey;
+  let quickLogMetricMode = 'strength'; // 'strength' | 'duration'
 
   const els = {
     todayDateSub: document.getElementById('todayDateSub'),
@@ -660,7 +407,6 @@ export function initLogs({
     logScanToAharBtn: document.getElementById('logScanToAharBtn')
   };
 
-  // Ensure "min" option exists in #vyUnitSelect for Badminton, Cycling, Skipping & Conditioning
   if (els.vyUnitSelect && !els.vyUnitSelect.querySelector('option[value="min"]')) {
     const minOpt = document.createElement('option');
     minOpt.value = 'min';
@@ -668,11 +414,39 @@ export function initLogs({
     els.vyUnitSelect.appendChild(minOpt);
   }
 
-  // Inject Akhada/Sport Quick Presets + Double-Progression Banner + Biomechanics Drawer
+  // ==================== STRENGTH vs DURATION MODE + AKHADA/SPORT PRESETS ====================
   let dpBannerEl = null;
   let bioDrawerEl = null;
+  let modeStrengthBtn = null;
+  let modeDurationBtn = null;
+  let durMinInput = null;
+  let durDistInput = null;
+  let durIntensitySelect = null;
+  let durBurnInput = null;
+
+  function setQuickLogMetricMode(mode) {
+    quickLogMetricMode = mode === 'duration' ? 'duration' : 'strength';
+    const isDur = quickLogMetricMode === 'duration';
+
+    modeStrengthBtn?.classList.toggle('active', !isDur);
+    modeStrengthBtn?.setAttribute('aria-selected', String(!isDur));
+    modeDurationBtn?.classList.toggle('active', isDur);
+    modeDurationBtn?.setAttribute('aria-selected', String(isDur));
+
+    els.vyManualForm?.querySelectorAll('.vy-strength-field').forEach((el) => {
+      el.hidden = isDur;
+    });
+    els.vyManualForm?.querySelectorAll('.vy-duration-field').forEach((el) => {
+      el.hidden = !isDur;
+    });
+
+    if (els.vySetsInput) els.vySetsInput.required = !isDur;
+    if (els.vyRepsInput) els.vyRepsInput.required = !isDur;
+    if (durMinInput) durMinInput.required = isDur;
+  }
 
   if (els.vyManualForm && !els.vyManualForm.querySelector('#vyPresetStrip')) {
+    // 1. Akhada & Sport Quick Fill presets
     const presetStrip = document.createElement('div');
     presetStrip.id = 'vyPresetStrip';
     presetStrip.className = 'vy-preset-strip';
@@ -693,16 +467,86 @@ export function initLogs({
       chip.addEventListener('click', () => {
         if (!els.vyExNameInput) return;
         els.vyExNameInput.value = `${preset.label} (${preset.akhada})`;
-        els.vySetsInput.value = preset.sets;
-        els.vyRepsInput.value = preset.reps;
-        els.vyUnitSelect.value = preset.unit;
-        els.vyWeightInput.value = preset.weightKg > 0 ? preset.weightKg : '';
+        if (preset.mode === 'duration') {
+          setQuickLogMetricMode('duration');
+          if (durMinInput) durMinInput.value = preset.durationMin || 30;
+          if (durDistInput) durDistInput.value = preset.distanceKm || '';
+          if (durIntensitySelect) durIntensitySelect.value = preset.intensity || 'Moderate';
+          if (durBurnInput) durBurnInput.value = '';
+        } else {
+          setQuickLogMetricMode('strength');
+          els.vySetsInput.value = preset.sets;
+          els.vyRepsInput.value = preset.reps;
+          els.vyUnitSelect.value = preset.unit;
+          els.vyWeightInput.value = preset.weightKg > 0 ? preset.weightKg : '';
+        }
         applyPreviousSessionPrefill(els.vyExNameInput.value);
       });
       chipsHost.appendChild(chip);
     }
     els.vyManualForm.prepend(presetStrip);
 
+    // 2. Strength vs Duration mode switch
+    const formGrid = els.vyManualForm.querySelector('.log-form-grid');
+    if (formGrid) {
+      [els.vySetsInput, els.vyRepsInput, els.vyUnitSelect, els.vyWeightInput].forEach((inp) => {
+        inp?.closest('label')?.classList.add('vy-strength-field');
+      });
+
+      const modeSwitch = document.createElement('div');
+      modeSwitch.className = 'vy-mode-switch log-span-2';
+      modeSwitch.setAttribute('role', 'tablist');
+      modeSwitch.setAttribute('aria-label', 'Workout Measurement Mode');
+      modeSwitch.innerHTML = `
+        <button type="button" class="vy-mode-btn active" id="vyModeStrengthBtn" role="tab" aria-selected="true">Strength (Sets × Reps)</button>
+        <button type="button" class="vy-mode-btn" id="vyModeDurationBtn" role="tab" aria-selected="false">Duration (Time / Sport)</button>
+      `;
+
+      const exLabel = els.vyExNameInput?.closest('label');
+      if (exLabel) {
+        exLabel.insertAdjacentElement('afterend', modeSwitch);
+      } else {
+        formGrid.prepend(modeSwitch);
+      }
+
+      modeStrengthBtn = modeSwitch.querySelector('#vyModeStrengthBtn');
+      modeDurationBtn = modeSwitch.querySelector('#vyModeDurationBtn');
+      modeStrengthBtn.addEventListener('click', () => setQuickLogMetricMode('strength'));
+      modeDurationBtn.addEventListener('click', () => setQuickLogMetricMode('duration'));
+
+      // 3. Duration metric inputs
+      const durFieldsFrag = document.createElement('template');
+      durFieldsFrag.innerHTML = `
+        <label class="vy-duration-field" hidden>
+          <span>Duration (min)</span>
+          <input type="number" id="vyDurationMinInput" min="1" max="600" value="30" />
+        </label>
+        <label class="vy-duration-field" hidden>
+          <span>Distance (km)</span>
+          <input type="number" id="vyDistanceKmInput" min="0" max="300" step="0.1" placeholder="Optional" />
+        </label>
+        <label class="vy-duration-field" hidden>
+          <span>Intensity</span>
+          <select id="vyIntensitySelect">
+            <option value="Easy">Easy</option>
+            <option value="Moderate" selected>Moderate</option>
+            <option value="Hard">Hard / High</option>
+          </select>
+        </label>
+        <label class="vy-duration-field" hidden>
+          <span>Est. Burn (kcal)</span>
+          <input type="number" id="vyBurnKcalInput" min="0" max="5000" placeholder="Optional" />
+        </label>
+      `;
+      formGrid.appendChild(durFieldsFrag.content);
+
+      durMinInput = formGrid.querySelector('#vyDurationMinInput');
+      durDistInput = formGrid.querySelector('#vyDistanceKmInput');
+      durIntensitySelect = formGrid.querySelector('#vyIntensitySelect');
+      durBurnInput = formGrid.querySelector('#vyBurnKcalInput');
+    }
+
+    // 4. Double-Progression Banner & Collapsible Biomechanics Drawer
     dpBannerEl = document.createElement('div');
     dpBannerEl.id = 'vyDoubleProgBanner';
     dpBannerEl.className = 'vy-dp-banner';
@@ -722,15 +566,312 @@ export function initLogs({
   } else {
     dpBannerEl = document.getElementById('vyDoubleProgBanner');
     bioDrawerEl = document.getElementById('vyBiomechanicsDrawer');
+    modeStrengthBtn = document.getElementById('vyModeStrengthBtn');
+    modeDurationBtn = document.getElementById('vyModeDurationBtn');
+    durMinInput = document.getElementById('vyDurationMinInput');
+    durDistInput = document.getElementById('vyDistanceKmInput');
+    durIntensitySelect = document.getElementById('vyIntensitySelect');
+    durBurnInput = document.getElementById('vyBurnKcalInput');
   }
 
-  // Inject Ahar Saved Thalis / Repeat Bar (before #ahMealSlotsList) & Nutrition Field Notes (after)
+  // ==================== CUSTOM MEAL COMPOSER SHEET (SAVE & LOG WITH CUSTOM NAMES) ====================
+  document.getElementById('customMealComposerSheet')?.remove();
+  const customMealBackdrop = document.createElement('div');
+  customMealBackdrop.className = 'sheet-backdrop';
+  customMealBackdrop.id = 'customMealComposerSheet';
+  customMealBackdrop.setAttribute('aria-hidden', 'true');
+  customMealBackdrop.innerHTML = `
+    <div class="focus-sheet sheet-wide sheet-custom-meal" role="dialog" aria-modal="true" aria-label="Create Custom Meal">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="angle-badge">Ahar • Regular Thali Builder</span>
+          <h2 class="sheet-title">Create Custom Meal</h2>
+        </div>
+        <button type="button" class="sb-close-btn" id="cmCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="cm-top-grid">
+          <label>
+            <span>Custom Meal Name *</span>
+            <input type="text" id="cmNameInput" maxlength="54" placeholder="e.g., Afternoon Paneer & Ragi Plate" />
+          </label>
+          <label>
+            <span>Default Meal Slot</span>
+            <select id="cmSlotSelect">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch" selected>Lunch</option>
+              <option value="Pre/Post-Workout">Pre/Post-Workout</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="cm-add-box">
+          <div class="cm-add-grid">
+            <label class="cm-span-2">
+              <span>Add Food from Swasthya Catalog</span>
+              <input type="text" id="cmFoodSearchInput" list="cmFoodDatalist" placeholder="Search paneer, oats, ragi mudde, whey, dal..." />
+              <datalist id="cmFoodDatalist"></datalist>
+            </label>
+            <label>
+              <span>Grams (g)</span>
+              <input type="number" id="cmFoodGramsInput" min="1" max="3000" value="100" />
+            </label>
+            <div class="cm-add-btn-wrap">
+              <button type="button" class="btn btn-haldi btn-sm" id="cmAddCatalogBtn">+ Add Item</button>
+            </div>
+          </div>
+
+          <details class="cm-manual-details">
+            <summary>Or add a quick custom ingredient / macro entry</summary>
+            <div class="cm-manual-grid">
+              <input type="text" id="cmQuickName" placeholder="Item name (e.g., Home Sherva)" />
+              <input type="number" id="cmQuickKcal" min="0" placeholder="kcal" />
+              <input type="number" id="cmQuickPro" min="0" step="0.1" placeholder="Protein g" />
+              <input type="number" id="cmQuickCarb" min="0" step="0.1" placeholder="Carbs g" />
+              <input type="number" id="cmQuickFat" min="0" step="0.1" placeholder="Fat g" />
+              <button type="button" class="btn btn-ghost btn-sm" id="cmAddQuickBtn">+ Add</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="cm-draft-list" id="cmDraftList"></div>
+
+        <div class="cm-summary-bar" id="cmSummaryBar"></div>
+
+        <p class="cm-error-msg" id="cmErrorMsg" hidden></p>
+
+        <div class="cm-footer-actions">
+          <button type="button" class="btn btn-ghost" id="cmClearBtn">Clear</button>
+          <button type="button" class="btn btn-haldi" id="cmSaveOnlyBtn">Save Custom Meal</button>
+          <button type="button" class="btn btn-primary" id="cmSaveAndLogBtn">Save &amp; Log Now</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(customMealBackdrop);
+
+  let cmDraftItems = [];
+
+  function populateCustomMealDatalist() {
+    const dl = customMealBackdrop.querySelector('#cmFoodDatalist');
+    if (!dl) return;
+    const foods = getAllLocalFoods();
+    dl.innerHTML = foods.map((f) => `<option value="${escapeHtml(f.name)}"></option>`).join('');
+  }
+
+  function renderCustomMealDraft() {
+    const listHost = customMealBackdrop.querySelector('#cmDraftList');
+    const summaryHost = customMealBackdrop.querySelector('#cmSummaryBar');
+    if (!listHost || !summaryHost) return;
+
+    if (!cmDraftItems.length) {
+      listHost.innerHTML = '<div class="log-empty-state">Add one or more foods above to build your reusable custom meal.</div>';
+      summaryHost.innerHTML = '';
+      return;
+    }
+
+    listHost.innerHTML = '';
+    cmDraftItems.forEach((item, idx) => {
+      const nu = item.nutrients || {};
+      const row = document.createElement('div');
+      row.className = 'log-entry-row';
+      row.innerHTML = `
+        <div class="log-entry-main">
+          <div class="log-entry-top">
+            <strong>${escapeHtml(item.name)}</strong>
+            <span class="log-tag tag-food">${Math.round(nu.kcal || 0)} kcal</span>
+            ${renderProteinDensityBadge(nu, false)}
+          </div>
+          <div class="log-entry-meta">
+            ${escapeHtml(item.label)} • P: ${(nu.protein || 0).toFixed(1)}g • C: ${(nu.carbs || 0).toFixed(1)}g • F: ${(nu.fat || 0).toFixed(1)}g
+          </div>
+        </div>
+        <button type="button" class="log-del-btn" aria-label="Remove item">✕</button>
+      `;
+      row.querySelector('.log-del-btn').addEventListener('click', () => {
+        cmDraftItems.splice(idx, 1);
+        renderCustomMealDraft();
+      });
+      listHost.appendChild(row);
+    });
+
+    const tot = sumLoggedFoods(cmDraftItems);
+    summaryHost.innerHTML = `
+      <div class="cm-tot-pills">
+        <span><strong>${Math.round(tot.kcal)}</strong> kcal</span>
+        <span>P <strong>${tot.protein.toFixed(1)}g</strong></span>
+        <span>C <strong>${tot.carbs.toFixed(1)}g</strong></span>
+        <span>F <strong>${tot.fat.toFixed(1)}g</strong></span>
+        ${renderProteinDensityBadge(tot, true)}
+      </div>
+    `;
+  }
+
+  function openCustomMealComposer(defaultSlot = activeMealSlot) {
+    populateCustomMealDatalist();
+    customMealBackdrop.querySelector('#cmSlotSelect').value = defaultSlot || 'Lunch';
+    customMealBackdrop.querySelector('#cmErrorMsg').hidden = true;
+    renderCustomMealDraft();
+    customMealBackdrop.classList.add('open');
+    customMealBackdrop.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-open');
+    setTimeout(() => customMealBackdrop.querySelector('#cmNameInput')?.focus(), 70);
+  }
+
+  function closeCustomMealComposer() {
+    customMealBackdrop.classList.remove('open');
+    customMealBackdrop.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.sheet-backdrop.open')) {
+      document.body.classList.remove('sheet-open');
+    }
+  }
+
+  customMealBackdrop.querySelector('#cmCloseBtn').addEventListener('click', closeCustomMealComposer);
+  customMealBackdrop.addEventListener('click', (e) => {
+    if (e.target === customMealBackdrop) closeCustomMealComposer();
+  });
+
+  customMealBackdrop.querySelector('#cmAddCatalogBtn').addEventListener('click', () => {
+    const qInput = customMealBackdrop.querySelector('#cmFoodSearchInput');
+    const gInput = customMealBackdrop.querySelector('#cmFoodGramsInput');
+    const errEl = customMealBackdrop.querySelector('#cmErrorMsg');
+    const query = (qInput.value || '').trim().toLowerCase();
+    const grams = Math.max(1, Number(gInput.value) || 100);
+    errEl.hidden = true;
+
+    const allFoods = getAllLocalFoods();
+    const match =
+      allFoods.find((f) => f.name.toLowerCase() === query) ||
+      allFoods.find((f) => f.name.toLowerCase().includes(query) || String(f.localName || '').toLowerCase().includes(query));
+
+    if (!match) {
+      errEl.textContent = 'Select a matching food from the dropdown list (or use quick macro entry below).';
+      errEl.hidden = false;
+      return;
+    }
+
+    const nutrients = scaleNutrients(match.per100g, grams);
+    cmDraftItems.push({
+      name: match.name,
+      grams: Math.round(grams),
+      label: `${Math.round(grams)}g`,
+      nutrients
+    });
+    qInput.value = '';
+    gInput.value = '100';
+    renderCustomMealDraft();
+  });
+
+  customMealBackdrop.querySelector('#cmAddQuickBtn').addEventListener('click', () => {
+    const nameEl = customMealBackdrop.querySelector('#cmQuickName');
+    const kcalEl = customMealBackdrop.querySelector('#cmQuickKcal');
+    const proEl = customMealBackdrop.querySelector('#cmQuickPro');
+    const carbEl = customMealBackdrop.querySelector('#cmQuickCarb');
+    const fatEl = customMealBackdrop.querySelector('#cmQuickFat');
+    const errEl = customMealBackdrop.querySelector('#cmErrorMsg');
+    errEl.hidden = true;
+
+    const nm = (nameEl.value || '').trim();
+    const kcal = Math.max(0, Number(kcalEl.value) || 0);
+    const protein = Math.max(0, Number(proEl.value) || 0);
+    const carbs = Math.max(0, Number(carbEl.value) || 0);
+    const fat = Math.max(0, Number(fatEl.value) || 0);
+
+    if (nm.length < 2) {
+      errEl.textContent = 'Enter a name for the custom item.';
+      errEl.hidden = false;
+      return;
+    }
+
+    const nutrients = {};
+    for (const k of Object.keys(DAILY_VALUES)) nutrients[k] = 0;
+    nutrients.kcal = kcal || Math.round(protein * 4 + carbs * 4 + fat * 9);
+    nutrients.protein = protein;
+    nutrients.carbs = carbs;
+    nutrients.fat = fat;
+
+    cmDraftItems.push({
+      name: nm,
+      grams: 100,
+      label: 'Custom portion',
+      nutrients
+    });
+    nameEl.value = '';
+    kcalEl.value = '';
+    proEl.value = '';
+    carbEl.value = '';
+    fatEl.value = '';
+    renderCustomMealDraft();
+  });
+
+  customMealBackdrop.querySelector('#cmClearBtn').addEventListener('click', () => {
+    cmDraftItems = [];
+    customMealBackdrop.querySelector('#cmNameInput').value = '';
+    customMealBackdrop.querySelector('#cmErrorMsg').hidden = true;
+    renderCustomMealDraft();
+  });
+
+  function commitCustomMeal(andLogNow) {
+    const nameEl = customMealBackdrop.querySelector('#cmNameInput');
+    const slotEl = customMealBackdrop.querySelector('#cmSlotSelect');
+    const errEl = customMealBackdrop.querySelector('#cmErrorMsg');
+    const mealName = (nameEl.value || '').trim();
+    errEl.hidden = true;
+
+    if (mealName.length < 2) {
+      errEl.textContent = 'Give your custom meal a name (at least 2 characters).';
+      errEl.hidden = false;
+      nameEl.focus();
+      return;
+    }
+    if (!cmDraftItems.length) {
+      errEl.textContent = 'Add at least one food item to save this custom meal.';
+      errEl.hidden = false;
+      return;
+    }
+
+    const slot = slotEl.value || 'Lunch';
+    const itemsCopy = cmDraftItems.map((it) => ({
+      name: it.name,
+      grams: it.grams,
+      label: it.label,
+      nutrients: { ...(it.nutrients || {}) }
+    }));
+
+    saveMealSlotAsThali(mealName, slot, itemsCopy);
+    if (andLogNow) {
+      addFoodBatch(itemsCopy, slot, selectedDate, mealName);
+    }
+
+    cmDraftItems = [];
+    nameEl.value = '';
+    closeCustomMealComposer();
+  }
+
+  customMealBackdrop.querySelector('#cmSaveOnlyBtn').addEventListener('click', () => commitCustomMeal(false));
+  customMealBackdrop.querySelector('#cmSaveAndLogBtn').addEventListener('click', () => commitCustomMeal(true));
+
+  // Inject "+ Custom Meal" button directly in Ahar actions bar if not already present
+  const aharActionsBar = document.querySelector('#aharView .today-actions');
+  if (aharActionsBar && !document.getElementById('openCustomMealBtn')) {
+    const cmBtn = document.createElement('button');
+    cmBtn.type = 'button';
+    cmBtn.id = 'openCustomMealBtn';
+    cmBtn.className = 'btn btn-haldi';
+    cmBtn.dataset.i18n = 'btnCustomMeal';
+    cmBtn.textContent = '+ Custom Meal';
+    cmBtn.addEventListener('click', () => openCustomMealComposer(activeMealSlot));
+    aharActionsBar.appendChild(cmBtn);
+  }
+
+  // ==================== AHAR THALIS BAR, NUTRITION NOTES & CLICK-TO-RENAME HOOKS ====================
   let thaliBarEl = document.getElementById('ahQuickThaliBar');
   if (!thaliBarEl && els.ahMealSlotsList) {
     thaliBarEl = document.createElement('div');
     thaliBarEl.id = 'ahQuickThaliBar';
     thaliBarEl.className = 'ah-thali-bar';
-    thaliBarEl.hidden = true;
     els.ahMealSlotsList.insertAdjacentElement('beforebegin', thaliBarEl);
   }
 
@@ -757,7 +898,7 @@ export function initLogs({
     els.ahMealSlotsList.insertAdjacentElement('afterend', notesEl);
   }
 
-  // Live Protein-Density Badge inside Food Inspector Sheet (tracks selectedFood + Tadka oil live)
+  // Live Protein-Density Badge + Click-on-Name Rename inside Log Food (#foodExplorerSheet) & Saved Dishes (#savedFoodsGrid)
   let inspDensityEl = document.getElementById('aharInspDensityNote');
   if (!inspDensityEl && els.logInspFoodBtn?.parentElement) {
     inspDensityEl = document.createElement('div');
@@ -765,43 +906,120 @@ export function initLogs({
     inspDensityEl.className = 'ahar-insp-density';
     inspDensityEl.hidden = true;
     els.logInspFoodBtn.parentElement.insertAdjacentElement('beforebegin', inspDensityEl);
+  }
 
-    let lastInspSig = '';
-    const updateInspectorDensity = () => {
+  function isRenameableSelectedFood(food) {
+    if (!food) return false;
+    const id = String(food.id || '');
+    const src = String(food.source || '');
+    if (id.startsWith('custom-db-food-') || src === 'Custom DB') return 'custom-db';
+    if (id.startsWith('custom-') || src === 'Custom Dish' || src === 'Saved Dish') return 'saved-dish';
+    const savedList = readSavedDishes();
+    if (savedList.some((d) => d.id === id || d.name === food.name)) return 'saved-dish';
+    return false;
+  }
+
+  const inspNameEl = document.getElementById('inspName');
+  if (inspNameEl) {
+    inspNameEl.addEventListener('click', () => {
       const st = getState?.();
-      if (!st?.selectedFood) {
-        if (lastInspSig !== '') {
-          lastInspSig = '';
-          inspDensityEl.hidden = true;
+      const food = st?.selectedFood;
+      const kind = isRenameableSelectedFood(food);
+      if (!kind) return;
+
+      startInlineRename(inspNameEl, food.name, (nextName) => {
+        const res =
+          kind === 'custom-db'
+            ? renameCustomDbFood(food.id || food.name, nextName)
+            : renameSavedDish(food.id || food.name, nextName);
+        if (!res.ok) {
+          showToast(res.error || 'Could not rename food.');
+          return false;
         }
-        return;
-      }
-      const grams = Math.max(1, Number(st.selectedGrams) || 100);
-      const extraFat = Math.max(0, Number(st.tadkaFat) || 0);
-      const sig = `${st.selectedFood.id}|${grams}|${extraFat}`;
-      if (sig === lastInspSig) return;
-      lastInspSig = sig;
+        food.name = nextName;
+        // Refresh search results list gently so the renamed food reflects everywhere immediately
+        const searchInp = document.getElementById('foodSearchInput');
+        searchInp?.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast(`✓ Renamed to "${nextName}"`);
+        return true;
+      });
+    });
+  }
 
-      const base = scaleNutrients(st.selectedFood.per100g, grams);
-      const effective = extraFat > 0
-        ? { ...base, fat: base.fat + extraFat, kcal: base.kcal + extraFat * 9 }
-        : base;
-      const pd = getProteinDensity(effective);
-      inspDensityEl.hidden = false;
-      inspDensityEl.innerHTML = `
-        <span>Protein Density${extraFat > 0 ? ' (with Tadka)' : ''}</span>
-        <span class="pd-tag pd-${pd.tier}">${escapeHtml(pd.label)} • ${escapeHtml(pd.shortLabel)}</span>
-      `;
+  // Allow clicking any saved dish name in #savedFoodsGrid (Meal Builder -> Saved Custom Dishes) to rename it
+  const savedFoodsGrid = document.getElementById('savedFoodsGrid');
+  if (savedFoodsGrid) {
+    const enhanceSavedDishTitles = () => {
+      savedFoodsGrid.querySelectorAll('h3, h4, .ex-name, .food-name').forEach((el) => {
+        if (el.dataset.renameBound === '1') return;
+        el.dataset.renameBound = '1';
+        el.classList.add('editable-name');
+        el.title = 'Click name to rename saved dish';
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const oldName = el.textContent.trim();
+          startInlineRename(el, oldName, (nextName) => {
+            const res = renameSavedDish(oldName, nextName);
+            if (!res.ok) {
+              showToast(res.error || 'Could not rename saved dish.');
+              return false;
+            }
+            showToast(`✓ Renamed dish to "${nextName}"`);
+            return true;
+          });
+        });
+      });
     };
+    const savedGridObs = new MutationObserver(enhanceSavedDishTitles);
+    savedGridObs.observe(savedFoodsGrid, { childList: true, subtree: true });
+    enhanceSavedDishTitles();
+  }
 
-    const explorerSheet = document.getElementById('foodExplorerSheet');
-    if (explorerSheet) {
-      const inspObs = new MutationObserver(() => queueMicrotask(updateInspectorDensity));
-      inspObs.observe(explorerSheet, { childList: true, subtree: true, attributes: true });
-      explorerSheet.addEventListener('click', () => setTimeout(updateInspectorDensity, 20));
-      explorerSheet.addEventListener('input', () => setTimeout(updateInspectorDensity, 20));
-      explorerSheet.addEventListener('change', () => setTimeout(updateInspectorDensity, 20));
+  let lastInspSig = '';
+  const updateInspectorEnhancements = () => {
+    const st = getState?.();
+    const food = st?.selectedFood;
+
+    if (inspNameEl) {
+      const canRename = Boolean(isRenameableSelectedFood(food));
+      inspNameEl.classList.toggle('editable-name', canRename);
+      inspNameEl.title = canRename ? 'Click name to rename saved food' : '';
     }
+
+    if (!inspDensityEl) return;
+    if (!food) {
+      if (lastInspSig !== '') {
+        lastInspSig = '';
+        inspDensityEl.hidden = true;
+      }
+      return;
+    }
+
+    const grams = Math.max(1, Number(st.selectedGrams) || 100);
+    const extraFat = Math.max(0, Number(st.tadkaFat) || 0);
+    const sig = `${food.id}|${food.name}|${grams}|${extraFat}`;
+    if (sig === lastInspSig) return;
+    lastInspSig = sig;
+
+    const base = scaleNutrients(food.per100g, grams);
+    const effective = extraFat > 0
+      ? { ...base, fat: base.fat + extraFat, kcal: base.kcal + extraFat * 9 }
+      : base;
+    const pd = getProteinDensity(effective);
+    inspDensityEl.hidden = false;
+    inspDensityEl.innerHTML = `
+      <span>Protein Density${extraFat > 0 ? ' (with Tadka)' : ''}</span>
+      <span class="pd-tag pd-${pd.tier}">${escapeHtml(pd.label)} • ${escapeHtml(pd.shortLabel)}</span>
+    `;
+  };
+
+  const explorerSheet = document.getElementById('foodExplorerSheet');
+  if (explorerSheet) {
+    const inspObs = new MutationObserver(() => queueMicrotask(updateInspectorEnhancements));
+    inspObs.observe(explorerSheet, { childList: true, subtree: true, attributes: true });
+    explorerSheet.addEventListener('click', () => setTimeout(updateInspectorEnhancements, 20));
+    explorerSheet.addEventListener('input', () => setTimeout(updateInspectorEnhancements, 20));
+    explorerSheet.addEventListener('change', () => setTimeout(updateInspectorEnhancements, 20));
   }
 
   function getTargetsNow() {
@@ -935,8 +1153,14 @@ export function initLogs({
     return null;
   }
 
-  function didBeatPrevious(prev, { sets, reps, unit, weightKg }) {
-    if (!prev || (prev.unit || 'reps') !== unit) return false;
+  function didBeatPrevious(prev, { sets, reps, unit, weightKg, durationMin, distanceKm }) {
+    if (!prev) return false;
+    if (isDurationWorkout(prev) && unit === 'min') {
+      const prevMin = Number(prev.durationMin) || Number(prev.reps) || 0;
+      const prevDist = Number(prev.distanceKm) || 0;
+      return (Number(durationMin) || reps) > prevMin || (Number(distanceKm) || 0) > prevDist;
+    }
+    if ((prev.unit || 'reps') !== unit) return false;
     const prevVol = (Number(prev.sets) || 1) * (Number(prev.reps) || 1);
     const nextVol = sets * reps;
     if (unit === 'reps' && (weightKg > 0 || prev.weightKg > 0)) {
@@ -952,23 +1176,36 @@ export function initLogs({
     dateKey = selectedDate,
     exerciseName,
     akhadaName = '',
-    sets,
-    reps,
+    metricMode = 'strength',
+    sets = 1,
+    reps = 1,
     unit = 'reps',
     weightKg = 0,
+    durationMin = 0,
+    distanceKm = 0,
+    intensity = '',
+    caloriesBurned = 0,
     source = 'manual',
     notes = '',
     silent = false
   }) {
-    const cleanSets = Math.max(1, Number(sets) || 1);
-    const cleanReps = Math.max(1, Number(reps) || 1);
-    const cleanKg = Math.max(0, Number(weightKg) || 0);
+    const isDur = metricMode === 'duration' || unit === 'min';
+    const cleanDur = isDur ? Math.max(1, Number(durationMin || reps) || 1) : 0;
+    const cleanDist = isDur ? Math.max(0, Number(distanceKm) || 0) : 0;
+    const cleanBurn = isDur ? Math.max(0, Math.round(Number(caloriesBurned) || 0)) : 0;
+    const cleanSets = isDur ? 1 : Math.max(1, Number(sets) || 1);
+    const cleanReps = isDur ? cleanDur : Math.max(1, Number(reps) || 1);
+    const cleanUnit = isDur ? 'min' : unit;
+    const cleanKg = isDur ? 0 : Math.max(0, Number(weightKg) || 0);
+
     const prev = findLastWorkoutLog(exerciseName);
     const progressed = didBeatPrevious(prev, {
       sets: cleanSets,
       reps: cleanReps,
-      unit,
-      weightKg: cleanKg
+      unit: cleanUnit,
+      weightKg: cleanKg,
+      durationMin: cleanDur,
+      distanceKm: cleanDist
     });
 
     const day = ensureDay(dateKey);
@@ -976,10 +1213,15 @@ export function initLogs({
       id: `wk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       exerciseName,
       akhadaName,
+      metricMode: isDur ? 'duration' : 'strength',
       sets: cleanSets,
       reps: cleanReps,
-      unit,
+      unit: cleanUnit,
       weightKg: cleanKg,
+      durationMin: cleanDur,
+      distanceKm: cleanDist,
+      intensity: isDur ? intensity || 'Moderate' : '',
+      caloriesBurned: cleanBurn,
       source,
       progressed,
       notes: (notes || '').trim(),
@@ -989,9 +1231,10 @@ export function initLogs({
     syncAllViews();
     onDataChange?.();
     if (!silent) {
-      const unitDesc = unit === 'min' && cleanSets === 1 ? `${cleanReps} min` : `${cleanSets} × ${cleanReps} ${unit}`;
-      const prNote = progressed ? ' • ↑ Progress' : '';
-      showToast(`✓ Logged ${exerciseName} (${unitDesc})${prNote}`);
+      const desc = isDur
+        ? `${cleanDur} min${cleanDist ? ` • ${cleanDist} km` : ''}`
+        : `${cleanSets} × ${cleanReps} ${cleanUnit}`;
+      showToast(`✓ Logged ${exerciseName} (${desc})${progressed ? ' • ↑ Progress' : ''}`);
     }
   }
 
@@ -1000,21 +1243,33 @@ export function initLogs({
     const day = ensureDay(dateKey);
     const nowTime = formatTimeNow();
     [...routine.items].reverse().forEach((item) => {
-      const cleanSets = Math.max(1, Number(item.sets) || 1);
+      const isDur = item.mode === 'time';
+      const cleanSets = isDur ? 1 : Math.max(1, Number(item.sets) || 1);
       const cleanReps = Math.max(1, Number(item.reps) || 1);
-      const unit = item.mode === 'hold' ? 'sec' : item.mode === 'time' ? 'min' : 'reps';
-      const cleanKg = Math.max(0, Number(item.weightKg) || 0);
+      const unit = item.mode === 'hold' ? 'sec' : isDur ? 'min' : 'reps';
+      const cleanKg = isDur ? 0 : Math.max(0, Number(item.weightKg) || 0);
       const prev = findLastWorkoutLog(item.englishName);
-      const progressed = didBeatPrevious(prev, { sets: cleanSets, reps: cleanReps, unit, weightKg: cleanKg });
+      const progressed = didBeatPrevious(prev, {
+        sets: cleanSets,
+        reps: cleanReps,
+        unit,
+        weightKg: cleanKg,
+        durationMin: isDur ? cleanReps : 0
+      });
 
       day.workouts.unshift({
         id: `wk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         exerciseName: item.englishName,
         akhadaName: item.akhadaName || '',
+        metricMode: isDur ? 'duration' : 'strength',
         sets: cleanSets,
         reps: cleanReps,
         unit,
         weightKg: cleanKg,
+        durationMin: isDur ? cleanReps : 0,
+        distanceKm: 0,
+        intensity: isDur ? 'Moderate' : '',
+        caloriesBurned: 0,
         source: 'routine',
         progressed,
         notes: `Routine: ${routine.name}`,
@@ -1073,7 +1328,7 @@ export function initLogs({
     const totals = sumLoggedFoods(items);
     const thali = {
       id: `thali-${Date.now()}`,
-      name: String(name || `Regular ${slot}`).trim().slice(0, 42),
+      name: String(name || `Regular ${slot}`).trim().slice(0, 54),
       mealSlot: slot,
       totalKcal: Math.round(totals.kcal),
       totalProtein: Number(totals.protein.toFixed(1)),
@@ -1087,7 +1342,33 @@ export function initLogs({
     savedThalis.unshift(thali);
     writeSavedThalis(savedThalis);
     syncAllViews();
-    showToast(`✓ Saved Thali "${thali.name}" for 1-tap logging`);
+    showToast(`✓ Saved Custom Meal "${thali.name}" for 1-tap logging`);
+  }
+
+  function renameSavedThali(id, nextName) {
+    const clean = String(nextName || '').trim().slice(0, 54);
+    if (clean.length < 2) return false;
+    const target = savedThalis.find((t) => t.id === id);
+    if (!target) return false;
+    target.name = clean;
+    writeSavedThalis(savedThalis);
+    syncAllViews();
+    showToast(`✓ Renamed meal to "${clean}"`);
+    return true;
+  }
+
+  function renameLoggedFood(dateKey, foodId, nextName) {
+    const clean = String(nextName || '').trim().slice(0, 64);
+    if (clean.length < 2) return false;
+    const day = logs[dateKey];
+    const target = day?.foods?.find((f) => f.id === foodId);
+    if (!target) return false;
+    target.name = clean;
+    writeLogs(logs);
+    syncAllViews();
+    onDataChange?.();
+    showToast(`✓ Renamed to "${clean}"`);
+    return true;
   }
 
   function deleteSavedThali(id) {
@@ -1160,23 +1441,25 @@ export function initLogs({
 
   function renderWorkoutKpisHtml(workouts) {
     const s = sumWorkouts(workouts);
-    const workParts = [];
-    if (s.reps) workParts.push(`${s.reps} reps`);
-    if (s.holdSec) workParts.push(`${s.holdSec}s`);
-    if (s.activeMin) workParts.push(`${s.activeMin}m`);
-    const workLabel = workParts.length ? workParts.join(' + ') : '0';
+    const timeLabel = s.activeMin
+      ? `${s.activeMin}m${s.distanceKm ? ` • ${s.distanceKm}km` : ''}`
+      : s.holdSec
+        ? `${s.holdSec}s`
+        : '0m';
 
     const volLabel = s.volumeKg
       ? `${s.volumeKg} kg`
-      : s.activeMin && !s.reps
-        ? 'Conditioning'
-        : 'Bodyweight';
+      : s.reps
+        ? `${s.reps} reps`
+        : s.activeMin
+          ? 'Cardio / Sport'
+          : 'Bodyweight';
 
     return `
       <div class="log-kpi"><span>Sessions</span><strong>${s.count}</strong></div>
-      <div class="log-kpi"><span>Total Sets</span><strong>${s.sets}</strong></div>
-      <div class="log-kpi"><span>Reps / Time</span><strong>${workLabel}</strong></div>
-      <div class="log-kpi"><span>Volume</span><strong>${volLabel}</strong></div>
+      <div class="log-kpi"><span>Strength Sets</span><strong>${s.sets}</strong></div>
+      <div class="log-kpi"><span>Active Time</span><strong>${timeLabel}</strong></div>
+      <div class="log-kpi"><span>Volume / Load</span><strong>${volLabel}</strong></div>
     `;
   }
 
@@ -1184,29 +1467,35 @@ export function initLogs({
     if (!container) return;
     container.innerHTML = '';
     if (!workouts.length) {
-      container.innerHTML = `<div class="log-empty-state">No workouts logged for ${dateKey === todayKey ? 'today' : formatReadableDate(dateKey)} yet. Start a saved workout above or tap <strong>+ Quick Log</strong>.</div>`;
+      container.innerHTML = `<div class="log-empty-state">No workouts logged for ${dateKey === todayKey ? 'today' : formatReadableDate(dateKey)} yet. Start a saved workout above or tap <strong>+ Log Set</strong>.</div>`;
       return;
     }
     workouts.forEach((w) => {
       const row = document.createElement('div');
       row.className = 'log-entry-row';
       const kind = classifyWorkoutKind(w);
-      const volText = w.weightKg > 0 ? ` • ${w.weightKg} kg` : '';
+      const isDur = isDurationWorkout(w);
 
       let srcTag = '<span class="log-tag">Strength</span>';
       if (w.source === 'camera') srcTag = '<span class="log-tag tag-ai">AI Camera</span>';
       else if (w.source === 'routine') srcTag = '<span class="log-tag tag-food">Routine</span>';
       else if (kind === 'akhada') srcTag = '<span class="log-tag tag-akhada">Akhada</span>';
-      else if (kind === 'sport') srcTag = '<span class="log-tag tag-sport">Sport / Cardio</span>';
+      else if (kind === 'sport') srcTag = '<span class="log-tag tag-sport">Duration / Sport</span>';
 
       const prTag = w.progressed ? '<span class="log-tag tag-pr">↑ Progress</span>' : '';
 
-      const workText =
-        w.unit === 'min' && Number(w.sets) === 1
-          ? `${w.reps} min`
-          : w.unit === 'min'
-            ? `${w.sets} × ${w.reps} min`
-            : `${w.sets} sets × ${w.reps} ${escapeHtml(w.unit)}`;
+      let metricHtml = '';
+      if (isDur) {
+        const mins = Number(w.durationMin) || Number(w.reps) || 1;
+        const parts = [`<strong>${mins} min</strong>`];
+        if (Number(w.distanceKm) > 0) parts.push(`${w.distanceKm} km`);
+        if (w.intensity) parts.push(escapeHtml(w.intensity));
+        if (Number(w.caloriesBurned) > 0) parts.push(`${w.caloriesBurned} kcal`);
+        metricHtml = parts.join(' • ');
+      } else {
+        const volText = w.weightKg > 0 ? ` • ${w.weightKg} kg` : '';
+        metricHtml = `<strong>${w.sets} sets × ${w.reps} ${escapeHtml(w.unit)}</strong>${volText}`;
+      }
 
       row.innerHTML = `
         <div class="log-entry-main">
@@ -1217,7 +1506,7 @@ export function initLogs({
           </div>
           <div class="log-entry-meta">
             ${w.akhadaName ? `<span class="log-akhada-chip">${escapeHtml(w.akhadaName)}</span> • ` : ''}
-            <strong>${workText}</strong>${volText} • ${escapeHtml(w.time)}
+            ${metricHtml} • ${escapeHtml(w.time)}
           </div>
           ${w.notes ? `<div class="log-entry-note">${escapeHtml(w.notes)}</div>` : ''}
         </div>
@@ -1233,24 +1522,22 @@ export function initLogs({
     const prevKey = shiftDateKey(dateKey, -1);
     const prevFoods = getDay(prevKey).foods || [];
 
-    // Identify slots from yesterday that are still empty on selectedDate
     const filledSlots = new Set(currentFoods.map((f) => f.mealSlot || 'Lunch'));
     const copyableFromYesterday = prevFoods.filter((f) => !filledSlots.has(f.mealSlot || 'Lunch'));
-
-    if (!savedThalis.length && !copyableFromYesterday.length) {
-      thaliBarEl.hidden = true;
-      thaliBarEl.innerHTML = '';
-      return;
-    }
 
     thaliBarEl.hidden = false;
     thaliBarEl.innerHTML = `
       <div class="ah-thali-head">
-        <span>1-Tap Regular Thalis &amp; Repeat</span>
-        <span>${savedThalis.length} saved</span>
+        <span>Custom Meals &amp; Regular Thalis <small style="text-transform:none;font-weight:600;opacity:0.8;">(Click a name to rename)</small></span>
+        <button type="button" class="ah-new-thali-btn" id="ahNewThaliBtn">+ New Custom Meal</button>
       </div>
       <div class="ah-thali-chips" id="ahThaliChipsHost"></div>
     `;
+
+    thaliBarEl.querySelector('#ahNewThaliBtn').addEventListener('click', () => {
+      openCustomMealComposer(activeMealSlot);
+    });
+
     const host = thaliBarEl.querySelector('#ahThaliChipsHost');
 
     if (copyableFromYesterday.length) {
@@ -1259,7 +1546,7 @@ export function initLogs({
       repBtn.type = 'button';
       repBtn.className = 'ah-repeat-btn';
       repBtn.textContent = currentFoods.length
-        ? `↺ Fill Empty Slots from Yesterday (${copyableFromYesterday.length} items)`
+        ? `↺ Fill Empty Slots from Yesterday (${copyableFromYesterday.length})`
         : `↺ Repeat Yesterday (${copyableFromYesterday.length} items • ${Math.round(yTot.kcal)} kcal)`;
       repBtn.addEventListener('click', () => {
         addFoodBatch(copyableFromYesterday, null, dateKey, "Yesterday's Meals");
@@ -1267,17 +1554,32 @@ export function initLogs({
       host.appendChild(repBtn);
     }
 
+    if (!savedThalis.length && !copyableFromYesterday.length) {
+      const hint = document.createElement('span');
+      hint.className = 'muted';
+      hint.style.fontSize = '0.75rem';
+      hint.textContent = 'Save any meal slot below or click "+ New Custom Meal" for 1-tap daily logging.';
+      host.appendChild(hint);
+      return;
+    }
+
     for (const thali of savedThalis) {
       const pill = document.createElement('div');
       pill.className = 'ah-thali-chip';
       pill.innerHTML = `
-        <button type="button" class="ah-thali-log-btn" title="Tap to log into ${escapeHtml(thali.mealSlot)}">
-          <span>${escapeHtml(thali.name)}</span>
-          <small>${thali.totalKcal} kcal · ${thali.totalProtein}g P</small>
-        </button>
-        <button type="button" class="ah-thali-del-btn" aria-label="Remove saved Thali">✕</button>
+        <span class="ah-thali-name editable-name" title="Click name to rename">${escapeHtml(thali.name)}</span>
+        <small class="ah-thali-meta">${thali.totalKcal} kcal · ${thali.totalProtein}g P</small>
+        <button type="button" class="ah-thali-add-btn" title="Log into ${escapeHtml(thali.mealSlot)}">+ Log</button>
+        <button type="button" class="ah-thali-del-btn" aria-label="Remove saved meal">✕</button>
       `;
-      pill.querySelector('.ah-thali-log-btn').addEventListener('click', () => {
+
+      const nameEl = pill.querySelector('.ah-thali-name');
+      nameEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startInlineRename(nameEl, thali.name, (nextName) => renameSavedThali(thali.id, nextName));
+      });
+
+      pill.querySelector('.ah-thali-add-btn').addEventListener('click', () => {
         addFoodBatch(thali.items, thali.mealSlot, dateKey, thali.name);
       });
       pill.querySelector('.ah-thali-del-btn').addEventListener('click', () => {
@@ -1319,7 +1621,7 @@ export function initLogs({
             <small>${items.length ? `${Math.round(totals.kcal)} kcal • P ${totals.protein.toFixed(1)}g` : 'Not logged yet'}</small>
           </div>
           <div class="meal-slot-actions">
-            ${items.length ? '<button type="button" class="meal-save-thali-btn" title="Save this slot as a 1-tap Regular Thali">Save Thali</button>' : ''}
+            ${items.length ? '<button type="button" class="meal-save-thali-btn" title="Save this slot as a Custom Meal">Save Meal</button>' : ''}
             <button type="button" class="meal-slot-add-btn" aria-label="Log food to ${slot}" title="Log food to ${slot}">+</button>
           </div>
         </div>
@@ -1341,7 +1643,7 @@ export function initLogs({
           const inlineForm = document.createElement('form');
           inlineForm.className = 'thali-save-inline';
           inlineForm.innerHTML = `
-            <input type="text" maxlength="42" value="Regular ${escapeHtml(slot)}" aria-label="Thali name" />
+            <input type="text" maxlength="54" value="Regular ${escapeHtml(slot)}" aria-label="Custom meal name" />
             <button type="submit" class="vy-dp-apply-btn">Save</button>
           `;
           inlineForm.addEventListener('submit', (e) => {
@@ -1380,7 +1682,7 @@ export function initLogs({
           row.innerHTML = `
             <div class="log-entry-main">
               <div class="log-entry-top">
-                <strong>${escapeHtml(f.name)}</strong>
+                <strong class="editable-name" title="Click name to rename">${escapeHtml(f.name)}</strong>
                 <span class="log-tag tag-food">${Math.round(nu.kcal || 0)} kcal</span>
                 ${renderProteinDensityBadge(nu, false)}
               </div>
@@ -1390,6 +1692,11 @@ export function initLogs({
             </div>
             <button type="button" class="log-del-btn" aria-label="Delete food">✕</button>
           `;
+          const nameEl = row.querySelector('.editable-name');
+          nameEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startInlineRename(nameEl, f.name, (nextName) => renameLoggedFood(dateKey, f.id, nextName));
+          });
           row.querySelector('.log-del-btn').addEventListener('click', () => deleteFood(dateKey, f.id));
           card.appendChild(row);
         });
@@ -1433,7 +1740,7 @@ export function initLogs({
         row.innerHTML = `
           <div class="log-entry-main">
             <div class="log-entry-top">
-              <strong>${escapeHtml(f.name)}</strong>
+              <strong class="editable-name" title="Click name to rename">${escapeHtml(f.name)}</strong>
               <span class="log-tag tag-food">${Math.round(nu.kcal || 0)} kcal</span>
               ${renderProteinDensityBadge(nu, false)}
             </div>
@@ -1443,6 +1750,11 @@ export function initLogs({
           </div>
           <button type="button" class="log-del-btn" aria-label="Delete food">✕</button>
         `;
+        const nameEl = row.querySelector('.editable-name');
+        nameEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startInlineRename(nameEl, f.name, (nextName) => renameLoggedFood(dateKey, f.id, nextName));
+        });
         row.querySelector('.log-del-btn').addEventListener('click', () => deleteFood(dateKey, f.id));
         groupWrap.appendChild(row);
       });
@@ -1734,14 +2046,12 @@ export function initLogs({
       els.jumpTodayBtn.hidden = isToday;
     }
 
-    // Vyayam Dashboard
     if (els.vyStreakPill) els.vyStreakPill.textContent = `${streak}d Streak`;
     if (els.vyTodayKpis) els.vyTodayKpis.innerHTML = renderWorkoutKpisHtml(day.workouts);
     if (els.vyFeedDateLabel) els.vyFeedDateLabel.textContent = isToday ? 'Logged Today' : `Logged • ${shortLbl}`;
     if (els.vyQuickLogDateLabel) els.vyQuickLogDateLabel.textContent = isToday ? 'Logging for Today' : `Logging for ${shortLbl}`;
     renderWorkoutEntries(els.vyLogList, selectedDate, day.workouts);
 
-    // Ahar Dashboard
     const foodTotals = sumLoggedFoods(day.foods);
     const targets = getTargetsNow();
     const remaining = Math.round(targets.calories - foodTotals.kcal);
@@ -1819,28 +2129,37 @@ export function initLogs({
 
     const prev = findLastWorkoutLog(rawName);
     if (!prev) {
+      if (looksLikeDurationActivity(rawName) && quickLogMetricMode !== 'duration') {
+        setQuickLogMetricMode('duration');
+      }
       if (els.vyPrevSessionHint) els.vyPrevSessionHint.textContent = '';
       if (dpBannerEl) dpBannerEl.hidden = true;
       return;
     }
 
-    els.vySetsInput.value = prev.sets;
-    els.vyRepsInput.value = prev.reps;
-    els.vyUnitSelect.value = prev.unit || 'reps';
-    els.vyWeightInput.value = prev.weightKg > 0 ? prev.weightKg : '';
+    if (isDurationWorkout(prev)) {
+      setQuickLogMetricMode('duration');
+      if (durMinInput) durMinInput.value = Number(prev.durationMin) || prev.reps || 30;
+      if (durDistInput) durDistInput.value = prev.distanceKm || '';
+      if (durIntensitySelect) durIntensitySelect.value = prev.intensity || 'Moderate';
+      if (durBurnInput) durBurnInput.value = prev.caloriesBurned || '';
+    } else {
+      setQuickLogMetricMode('strength');
+      els.vySetsInput.value = prev.sets;
+      els.vyRepsInput.value = prev.reps;
+      els.vyUnitSelect.value = prev.unit || 'reps';
+      els.vyWeightInput.value = prev.weightKg > 0 ? prev.weightKg : '';
+    }
 
     if (els.vyPrevSessionHint) {
-      const wt =
-        prev.unit === 'min'
-          ? ''
-          : prev.weightKg > 0
-            ? ` @ ${prev.weightKg} kg`
-            : ' (Bodyweight)';
-      const volStr =
-        prev.unit === 'min' && Number(prev.sets) === 1
-          ? `${prev.reps} min`
-          : `${prev.sets} × ${prev.reps} ${prev.unit}`;
-      els.vyPrevSessionHint.textContent = `Last session (${formatShortDate(prev.dateKey)}): ${volStr}${wt}`;
+      if (isDurationWorkout(prev)) {
+        const mins = Number(prev.durationMin) || prev.reps;
+        const dist = prev.distanceKm ? ` • ${prev.distanceKm} km` : '';
+        els.vyPrevSessionHint.textContent = `Last session (${formatShortDate(prev.dateKey)}): ${mins} min${dist}`;
+      } else {
+        const wt = prev.weightKg > 0 ? ` @ ${prev.weightKg} kg` : ' (Bodyweight)';
+        els.vyPrevSessionHint.textContent = `Last session (${formatShortDate(prev.dateKey)}): ${prev.sets} × ${prev.reps} ${prev.unit}${wt}`;
+      }
     }
 
     if (dpBannerEl) {
@@ -1856,10 +2175,18 @@ export function initLogs({
           <button type="button" class="vy-dp-apply-btn">${escapeHtml(advice.btnLabel)}</button>
         `;
         dpBannerEl.querySelector('.vy-dp-apply-btn').addEventListener('click', () => {
-          els.vySetsInput.value = advice.apply.sets;
-          els.vyRepsInput.value = advice.apply.reps;
-          els.vyUnitSelect.value = advice.apply.unit;
-          els.vyWeightInput.value = advice.apply.weightKg > 0 ? advice.apply.weightKg : '';
+          if (advice.apply.mode === 'duration') {
+            setQuickLogMetricMode('duration');
+            if (durMinInput) durMinInput.value = advice.apply.durationMin;
+            if (durDistInput) durDistInput.value = advice.apply.distanceKm || '';
+            if (durIntensitySelect) durIntensitySelect.value = advice.apply.intensity || 'Moderate';
+          } else {
+            setQuickLogMetricMode('strength');
+            els.vySetsInput.value = advice.apply.sets;
+            els.vyRepsInput.value = advice.apply.reps;
+            els.vyUnitSelect.value = advice.apply.unit;
+            els.vyWeightInput.value = advice.apply.weightKg > 0 ? advice.apply.weightKg : '';
+          }
           showToast(`Target applied: ${advice.btnLabel}`);
         });
       }
@@ -1869,11 +2196,11 @@ export function initLogs({
   els.vyExNameInput?.addEventListener('change', () => applyPreviousSessionPrefill(els.vyExNameInput.value));
   els.vyExNameInput?.addEventListener('input', () => applyPreviousSessionPrefill(els.vyExNameInput.value));
 
-  // Quick Log Workout Form
   els.vyPullSelectedBtn?.addEventListener('click', () => {
     const st = getState?.();
     const tgt = getTargets?.();
     if (!st?.selected) return;
+    setQuickLogMetricMode('strength');
     els.vyExNameInput.value = `${st.selected.englishName} (${st.selected.akhadaName})`;
     if (tgt) {
       els.vySetsInput.value = tgt.sets;
@@ -1896,17 +2223,34 @@ export function initLogs({
       akhadaName = match[2].trim();
     }
 
-    addWorkoutLogEntry({
-      dateKey: selectedDate,
-      exerciseName,
-      akhadaName,
-      sets: els.vySetsInput.value,
-      reps: els.vyRepsInput.value,
-      unit: els.vyUnitSelect.value,
-      weightKg: els.vyWeightInput.value || 0,
-      source: 'manual',
-      notes: els.vyNotesInput.value
-    });
+    if (quickLogMetricMode === 'duration') {
+      addWorkoutLogEntry({
+        dateKey: selectedDate,
+        exerciseName,
+        akhadaName,
+        metricMode: 'duration',
+        durationMin: durMinInput?.value || 30,
+        distanceKm: durDistInput?.value || 0,
+        intensity: durIntensitySelect?.value || 'Moderate',
+        caloriesBurned: durBurnInput?.value || 0,
+        unit: 'min',
+        source: 'manual',
+        notes: els.vyNotesInput.value
+      });
+    } else {
+      addWorkoutLogEntry({
+        dateKey: selectedDate,
+        exerciseName,
+        akhadaName,
+        metricMode: 'strength',
+        sets: els.vySetsInput.value,
+        reps: els.vyRepsInput.value,
+        unit: els.vyUnitSelect.value,
+        weightKg: els.vyWeightInput.value || 0,
+        source: 'manual',
+        notes: els.vyNotesInput.value
+      });
+    }
 
     els.vyNotesInput.value = '';
     if (dpBannerEl) dpBannerEl.hidden = true;
@@ -2024,7 +2368,7 @@ export function initLogs({
     setTimeout(() => {
       openSheet?.('quickLogSheet');
       setTimeout(() => els.vyExNameInput?.focus(), 180);
-    }, needSwitch ? 1450 : 120);
+    }, needSwitch ? 1050 : 120);
   });
 
   modalBackdrop.querySelector('#sumLogFoodBtn').addEventListener('click', () => {
@@ -2037,12 +2381,16 @@ export function initLogs({
     if (needSwitch) onSwitchRealm?.('ahar');
     setTimeout(() => {
       openSheet?.('foodExplorerSheet');
-    }, needSwitch ? 1450 : 120);
+    }, needSwitch ? 1050 : 120);
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalOpen) closeDaySummary();
+    if (e.key !== 'Escape') return;
+    if (customMealBackdrop.classList.contains('open')) closeCustomMealComposer();
+    else if (modalOpen) closeDaySummary();
   });
+
+  window.addEventListener('swasthya:profile-updated', syncAllViews);
 
   // Auto-log completed Vyayam AI camera workouts
   const completeOverlay = document.getElementById('completeOverlay');
@@ -2062,6 +2410,7 @@ export function initLogs({
             dateKey: selectedDate,
             exerciseName: st.selected.englishName,
             akhadaName: st.selected.akhadaName,
+            metricMode: 'strength',
             sets: tgt.sets,
             reps: tgt.reps,
             unit: st.selected.mode === 'hold' ? 'sec' : 'reps',
@@ -2088,6 +2437,7 @@ export function initLogs({
     addWorkoutLogEntry,
     addFoodLogEntry,
     logRoutineBatch,
+    openCustomMealComposer,
     showToast
   };
 }
