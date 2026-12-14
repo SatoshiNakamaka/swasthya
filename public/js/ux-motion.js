@@ -1,5 +1,5 @@
 // Swasthya UX Motion Controller
-// Handles Boot Loader (masking 3D GLB load), Smooth Realm Curtain Transitions,
+// Handles Boot Loader (masking 3D GLB load), Dedicated High-Contrast Realm Curtain Transitions,
 // Left-Rail 7-Day Sadhana Weekly Rhythm Card, and Offline Error Feedback.
 
 import { showGlobalErrorBanner } from './error-codes.js';
@@ -36,9 +36,21 @@ const BOOT_INFORMATICS = [
 ];
 
 const CURTAIN_META = {
-  home:   { kicker: 'शरीर • SHAREERA ATLAS', label: 'Home' },
-  vyayam: { kicker: 'व्यायाम • TRAINING',     label: 'Vyayam' },
-  ahar:   { kicker: 'आहार • NOURISHMENT',    label: 'Ahar' }
+  home: {
+    kicker: 'शरीर • SHAREERA ATLAS',
+    label: 'Home',
+    sub: '3D Physique & Weekly Muscle Balance'
+  },
+  vyayam: {
+    kicker: 'व्यायाम • TRAINING',
+    label: 'Vyayam',
+    sub: 'Strength, Akhada & Double Progression'
+  },
+  ahar: {
+    kicker: 'आहार • NOURISHMENT',
+    label: 'Ahar',
+    sub: 'IFCT Indian Macros & Regular Thalis'
+  }
 };
 
 // ==================== 1. FULL-SCREEN BOOT LOADER ====================
@@ -58,7 +70,7 @@ function initBootLoader() {
   const bodyEl = document.getElementById('bootInfoBody');
 
   const bootStart = performance.now();
-  const MIN_BOOT_MS = 680;
+  const MIN_BOOT_MS = 720;
   const MAX_BOOT_MS = 7500;
 
   let currentPct = 12;
@@ -94,7 +106,6 @@ function initBootLoader() {
     if (statusText && statusEl) statusEl.textContent = statusText;
   }
 
-  // Gentle trickle progress so the bar never looks frozen during cold Cloudflare fetch
   const trickleTimer = setInterval(() => {
     if (dismissed) return;
     if (currentPct < 80) {
@@ -119,6 +130,7 @@ function initBootLoader() {
     setTimeout(() => {
       loader.classList.add('is-done');
       document.body.classList.remove('is-booting');
+      window.dispatchEvent(new CustomEvent('swasthya:boot-complete'));
       setTimeout(() => {
         loader.setAttribute('aria-hidden', 'true');
       }, 540);
@@ -136,7 +148,6 @@ function initBootLoader() {
     dismissBoot();
   }, { once: true });
 
-  // If 3D finished before ux-motion.js evaluated
   if (window.__swasthya3DReady) {
     dismissBoot();
   }
@@ -146,54 +157,132 @@ function initBootLoader() {
   }, MAX_BOOT_MS);
 }
 
-// ==================== 2. SMOOTH REALM SWITCH CURTAIN ====================
+// ==================== 2. DEDICATED REALM SWITCH CURTAIN ====================
+function detectVisibleRealm() {
+  const homeView = document.getElementById('homeView');
+  const vyayamView = document.getElementById('vyayamView');
+  const aharView = document.getElementById('aharView');
+
+  if (vyayamView && !vyayamView.hidden) return 'vyayam';
+  if (aharView && !aharView.hidden) return 'ahar';
+  if (homeView && !homeView.hidden) return 'home';
+
+  const bodyView = document.body.dataset.view;
+  if (bodyView && CURTAIN_META[bodyView]) return bodyView;
+  return 'home';
+}
+
 function initRealmCurtain() {
-  const curtain = document.getElementById('modeCurtain');
-  const kickerEl = document.getElementById('curtainKicker');
-  const labelEl = document.getElementById('curtainLabel');
-  if (!curtain) return;
+  // Keep legacy #modeCurtain hidden so app.js cannot interfere with our overlay
+  const legacyCurtain = document.getElementById('modeCurtain');
+  if (legacyCurtain) {
+    legacyCurtain.classList.remove('is-visible', 'active');
+    legacyCurtain.setAttribute('aria-hidden', 'true');
+  }
 
-  curtain.hidden = false;
+  let curtain = document.getElementById('swasthyaRealmCurtain');
+  if (!curtain) {
+    curtain = document.createElement('div');
+    curtain.id = 'swasthyaRealmCurtain';
+    curtain.className = 'mode-curtain';
+    curtain.setAttribute('aria-hidden', 'true');
+    curtain.innerHTML = `
+      <div class="curtain-inner">
+        <svg class="curtain-ring" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+          <circle cx="90" cy="90" r="82" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 8" />
+          <circle cx="90" cy="90" r="58" stroke="currentColor" stroke-width="1.1" opacity="0.7" />
+          <circle cx="90" cy="90" r="34" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 6" opacity="0.55" />
+        </svg>
+        <span class="curtain-kicker" id="swCurtainKicker"></span>
+        <strong class="curtain-label" id="swCurtainLabel"></strong>
+        <span class="curtain-sub" id="swCurtainSub"></span>
+        <div class="curtain-progress-bar"><i id="swCurtainBar"></i></div>
+      </div>
+    `;
+    document.body.appendChild(curtain);
+  }
 
-  let activeTarget = document.body.dataset.view || 'home';
+  const kickerEl = curtain.querySelector('#swCurtainKicker');
+  const labelEl = curtain.querySelector('#swCurtainLabel');
+  const subEl = curtain.querySelector('#swCurtainSub');
+  const barEl = curtain.querySelector('#swCurtainBar');
+
+  let activeRealm = detectVisibleRealm();
   let hideTimer = null;
+  let lastTriggerTime = 0;
 
-  function triggerCurtain(target) {
-    const key = CURTAIN_META[target] ? target : 'vyayam';
-    if (key === activeTarget) return;
-    activeTarget = key;
+  function playCurtain(target) {
+    const key = CURTAIN_META[target] ? target : null;
+    if (!key) return;
+
+    // Never flash the curtain over the boot loader or full-screen auth page
+    if (document.body.classList.contains('is-booting') || document.body.classList.contains('auth-open')) {
+      activeRealm = key;
+      return;
+    }
+
+    const now = performance.now();
+    if (key === activeRealm && now - lastTriggerTime < 250) return;
+    if (key === activeRealm) return;
+
+    activeRealm = key;
+    lastTriggerTime = now;
 
     const meta = CURTAIN_META[key];
     if (kickerEl) kickerEl.textContent = meta.kicker;
     if (labelEl) labelEl.textContent = meta.label;
+    if (subEl) subEl.textContent = meta.sub;
 
-    curtain.classList.add('is-visible');
-    curtain.setAttribute('aria-hidden', 'false');
+    // Restart the progress sweep cleanly on every switch
+    curtain.classList.remove('is-visible');
+    if (barEl) {
+      barEl.style.animation = 'none';
+      void barEl.offsetWidth;
+      barEl.style.animation = '';
+    }
+
+    requestAnimationFrame(() => {
+      curtain.classList.add('is-visible');
+      curtain.setAttribute('aria-hidden', 'false');
+    });
 
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      curtain.classList.remove('is-visible', 'active');
+      curtain.classList.remove('is-visible');
       curtain.setAttribute('aria-hidden', 'true');
-    }, 440);
+    }, 920);
   }
 
+  // 1. Direct click listeners (capture phase ensures immediate curtain launch before view swaps)
   document.querySelectorAll('.realm-btn[data-target]').forEach((btn) => {
-    btn.addEventListener('click', () => triggerCurtain(btn.dataset.target));
+    btn.addEventListener('click', () => playCurtain(btn.dataset.target), true);
   });
 
-  document.getElementById('homeOpenVyayamBtn')?.addEventListener('click', () => triggerCurtain('vyayam'));
-  document.getElementById('homeOpenAharBtn')?.addEventListener('click', () => triggerCurtain('ahar'));
+  document.getElementById('homeOpenVyayamBtn')?.addEventListener('click', () => playCurtain('vyayam'), true);
+  document.getElementById('homeOpenAharBtn')?.addEventListener('click', () => playCurtain('ahar'), true);
+  document.getElementById('brandHome')?.addEventListener('click', () => playCurtain('home'), true);
 
-  // Sync if view changes programmatically (e.g., from Day Summary "+ Log Here")
+  // 2. Watch actual view visibility for programmatic switches (Day Summary, Quick Log, etc.)
+  const viewEls = [
+    document.getElementById('homeView'),
+    document.getElementById('vyayamView'),
+    document.getElementById('aharView')
+  ].filter(Boolean);
+
   const viewObserver = new MutationObserver(() => {
-    const nextView = document.body.dataset.view || 'home';
-    if (nextView !== activeTarget) {
-      triggerCurtain(nextView);
+    const visibleNow = detectVisibleRealm();
+    if (visibleNow !== activeRealm) {
+      playCurtain(visibleNow);
     }
   });
-  viewObserver.observe(document.body, {
-    attributes: true,
-    attributeFilter: ['data-view']
+
+  for (const el of viewEls) {
+    viewObserver.observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
+  viewObserver.observe(document.body, { attributes: true, attributeFilter: ['data-view', 'data-mode'] });
+
+  window.addEventListener('swasthya:boot-complete', () => {
+    activeRealm = detectVisibleRealm();
   });
 }
 
@@ -279,7 +368,7 @@ function initUtilityHooks() {
       // ignore
     }
     const meta = document.getElementById('metaThemeColor');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#0d0c0b' : '#f8f5f0');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#0d0c0b' : '#f3ede3');
   });
 
   window.addEventListener('offline', () => {

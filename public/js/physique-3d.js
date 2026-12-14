@@ -1,5 +1,5 @@
 // Swasthya Shareera — Seamless Centerpiece 3D Physique, Floating Icon Dock,
-// Live 7-Day Volume Heatmap, Streamed GLB Progress & Aspect-Aware Framing (Three.js)
+// Live 7-Day Volume Heatmap, Streamed GLB Progress & Deterministic Camera Framing (Three.js)
 
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -22,6 +22,8 @@ const GLB_FRONT_Z = {
   male: 1,
   female: 1
 };
+
+const DEFAULT_BOUNDS = { x: 1.02, y: 1.82, z: 0.52 };
 
 let physiqueInstance = null;
 
@@ -76,21 +78,21 @@ function getThemePalette() {
     };
   }
   return {
-    baseColor: 0xe3dbd1,
-    muscleColor: 0xd4c8ba,
-    hoverColor: 0xc84b18,
-    selectColor: 0xa93b0f,
-    pedestalColor: 0xc84b18,
+    baseColor: 0xd7cdc0,
+    muscleColor: 0xc5b7a6,
+    hoverColor: 0xc2410c,
+    selectColor: 0x9a3412,
+    pedestalColor: 0xc2410c,
     heatmap: {
       neglected: 0x64748b,
-      building: 0xd4921c,
-      optimal: 0xc84b18
+      building: 0xc98212,
+      optimal: 0xc2410c
     },
-    keyLight: 0xfffaf0,
-    rimLight: 0xea580c,
-    fillLight: 0xbad0e6,
-    ambientIntensity: 0.92,
-    envIntensity: 0.72
+    keyLight: 0xfff8ee,
+    rimLight: 0xd9531e,
+    fillLight: 0x9fb8d1,
+    ambientIntensity: 0.86,
+    envIntensity: 0.68
   };
 }
 
@@ -104,7 +106,7 @@ function createPedestalRing(palette) {
     emissiveIntensity: 0.28,
     roughness: 0.4,
     transparent: true,
-    opacity: 0.62
+    opacity: 0.68
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = Math.PI / 2;
@@ -117,7 +119,7 @@ function createPedestalRing(palette) {
     emissiveIntensity: 0.15,
     roughness: 0.5,
     transparent: true,
-    opacity: 0.25
+    opacity: 0.3
   });
   const outerMesh = new THREE.Mesh(outerGeo, outerMat);
   outerMesh.rotation.x = Math.PI / 2;
@@ -378,6 +380,7 @@ function buildSculptedPhysique(gender, palette) {
   return {
     mode: 'procedural',
     root,
+    boundsSize: { x: 0.96, y: 1.82, z: 0.48 },
     muscleMeshes,
     muscleMatMap,
     baseMat,
@@ -468,11 +471,12 @@ async function tryLoadCustomGlb(gender, palette, reportProgress) {
     rawBox.getSize(rawSize);
     rawBox.getCenter(rawCenter);
 
-    const scale = 1.82 / Math.max(rawSize.y, 0.001);
+    const targetHeight = 1.82;
+    const scale = targetHeight / Math.max(rawSize.y, 0.001);
     modelScene.scale.setScalar(scale);
     modelScene.position.set(
       -rawCenter.x * scale,
-      -rawBox.min.y * scale - 0.91,
+      -rawBox.min.y * scale - targetHeight / 2,
       -rawCenter.z * scale
     );
     wrapper.updateMatrixWorld(true);
@@ -596,6 +600,11 @@ async function tryLoadCustomGlb(gender, palette, reportProgress) {
     return {
       mode: namedMuscleCount >= 3 ? 'glb-segmented' : 'glb-single',
       root: wrapper,
+      boundsSize: {
+        x: Math.max(normSize.x, 0.92),
+        y: Math.max(normSize.y, targetHeight),
+        z: Math.max(normSize.z, 0.45)
+      },
       muscleMeshes,
       muscleMatMap,
       baseMat: null,
@@ -690,9 +699,6 @@ export function initPhysique3D() {
     return null;
   }
 
-  if (mount.clientHeight < 200) {
-    mount.style.minHeight = '440px';
-  }
   if (placeholder) placeholder.hidden = true;
 
   let viewMode = 'inspect';
@@ -705,7 +711,6 @@ export function initPhysique3D() {
     viewMode = 'inspect';
   }
 
-  // Floating Icon Dock controls (defined cleanly in index.html)
   const modeToggleBtn = document.getElementById('shareeraModeToggleBtn');
   const spinToggleBtn = document.getElementById('physiqueSpinToggleBtn');
   const genderToggleBtn = document.getElementById('shareeraGenderToggleBtn');
@@ -734,7 +739,6 @@ export function initPhysique3D() {
   }
   const heatmapSummaryEl = heatmapBar.querySelector('#shareeraHeatmapSummary');
 
-  // Right-rail 7-Day Shareera Focus Card hooks
   const focusTrainedBadge = document.getElementById('homeFocusTrainedBadge');
   const focusBarsHost = document.getElementById('homeFocusBars');
   const focusMissedWrap = document.getElementById('homeFocusMissedWrap');
@@ -786,16 +790,17 @@ export function initPhysique3D() {
   scene.environment = envTex;
   pmrem.dispose();
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-  camera.position.set(0, 0.08, 3.3);
+  const CAMERA_FOV = 34;
+  const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 30);
+  camera.position.set(0, 0.06, 3.65);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
   controls.enablePan = false;
   controls.enableZoom = false;
-  controls.minPolarAngle = Math.PI * 0.32;
-  controls.maxPolarAngle = Math.PI * 0.66;
+  controls.minPolarAngle = Math.PI * 0.34;
+  controls.maxPolarAngle = Math.PI * 0.64;
   controls.target.set(0, 0.0, 0);
 
   let palette = getThemePalette();
@@ -826,6 +831,8 @@ export function initPhysique3D() {
   let activeMuscleObj = null;
   let weeklySnapshot = getAllWeeklyMuscleStats();
   let initialBootSignaled = false;
+  let lastValidWidth = 0;
+  let lastValidHeight = 0;
 
   function syncDockState() {
     const isHeatmap = viewMode === 'heatmap';
@@ -1065,6 +1072,53 @@ export function initPhysique3D() {
     rimLight.color.setHex(palette.rimLight);
   }
 
+  // Deterministic bounding-box camera fit: eliminates random zoom-in across loads & resizes
+  const camOffset = new THREE.Vector3();
+  function syncSize(forceReframe = false) {
+    if (homeView && homeView.hidden) return false;
+
+    const rect = mount.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+
+    // Ignore collapsed/unlaid-out transient frames
+    if (w < 80 || h < 80) return false;
+
+    const sizeChanged = w !== lastValidWidth || h !== lastValidHeight;
+    if (!sizeChanged && !forceReframe) return true;
+
+    lastValidWidth = w;
+    lastValidHeight = h;
+
+    const aspect = w / h;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+
+    const bounds = activeRig?.boundsSize || DEFAULT_BOUNDS;
+    const vFovHalfRad = THREE.MathUtils.degToRad(CAMERA_FOV * 0.5);
+    const tanHalfV = Math.tan(vFovHalfRad);
+
+    // Fit full height (head-to-feet + 16% breathing room) and full width (A-pose arms + 22% room)
+    const distVertical = (bounds.y * 1.16) / (2 * tanHalfV);
+    const distHorizontal = (bounds.x * 1.22) / (2 * tanHalfV * Math.max(aspect, 0.45));
+    const idealDist = Math.max(distVertical, distHorizontal) + bounds.z * 0.32;
+
+    controls.target.set(0, 0, 0);
+    controls.minDistance = idealDist;
+    controls.maxDistance = idealDist;
+
+    camOffset.copy(camera.position).sub(controls.target);
+    if (camOffset.lengthSq() < 0.001 || forceReframe) {
+      camOffset.set(0, 0.05, 1);
+    }
+    camOffset.setLength(idealDist);
+    camera.position.copy(controls.target).add(camOffset);
+    controls.update();
+
+    return true;
+  }
+
   let loadToken = 0;
   async function loadPhysique(gender, isInitial = false) {
     const token = ++loadToken;
@@ -1088,16 +1142,18 @@ export function initPhysique3D() {
     turntable.add(activeRig.root);
     refreshWeeklySnapshot();
     applyHighlightColors();
-    syncSize();
 
-    // Render one synchronous frame before lifting the boot loader so the 3D model is already visible
-    controls.update();
-    renderer.render(scene, camera);
+    // Force an exact bounding-box reframe and render one frame before revealing
+    if (syncSize(true)) {
+      renderer.render(scene, camera);
+    }
 
     if (!initialBootSignaled) {
       initialBootSignaled = true;
       emitBootProgress(100, 'Shareera Atlas ready');
       requestAnimationFrame(() => {
+        syncSize(true);
+        renderer.render(scene, camera);
         emitBootReady({ mode: activeRig.mode, gender: currentGender });
       });
     }
@@ -1280,7 +1336,6 @@ export function initPhysique3D() {
     isDragging = false;
   });
 
-  // Floating Icon Dock bindings
   modeToggleBtn?.addEventListener('click', () => {
     setViewMode(viewMode === 'heatmap' ? 'inspect' : 'heatmap');
   });
@@ -1312,31 +1367,30 @@ export function initPhysique3D() {
   window.addEventListener('swasthya:logs-updated', handleLogRefresh);
   window.addEventListener('swasthya:workout-logged', handleLogRefresh);
 
+  // Re-frame cleanly after boot completes, auth closes, or viewport resizes
+  window.addEventListener('swasthya:boot-complete', () => {
+    requestAnimationFrame(() => syncSize(true));
+  });
+  window.addEventListener('resize', () => {
+    requestAnimationFrame(() => syncSize(false));
+  });
+
+  const bodyClassObserver = new MutationObserver(() => {
+    if (!document.body.classList.contains('auth-open') && !document.body.classList.contains('is-booting')) {
+      requestAnimationFrame(() => syncSize(true));
+    }
+  });
+  bodyClassObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
   const themeObserver = new MutationObserver(() => applyHighlightColors());
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme']
   });
 
-  const camOffset = new THREE.Vector3();
-  function syncSize() {
-    const w = mount.clientWidth || 420;
-    const h = mount.clientHeight || 440;
-    const aspect = w / h;
-
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-
-    const idealDist = Math.max(3.22, 2.25 / Math.max(aspect, 0.52));
-    camOffset.copy(camera.position).sub(controls.target);
-    if (camOffset.lengthSq() < 0.001) camOffset.set(0, 0.08, 1);
-    camOffset.setLength(idealDist);
-    camera.position.copy(controls.target).add(camOffset);
-    controls.update();
-  }
-
-  const ro = new ResizeObserver(syncSize);
+  const ro = new ResizeObserver(() => {
+    requestAnimationFrame(() => syncSize(false));
+  });
   ro.observe(mount);
 
   if (homeView) {
@@ -1344,13 +1398,14 @@ export function initPhysique3D() {
       if (!homeView.hidden) {
         refreshWeeklySnapshot();
         applyHighlightColors();
-        requestAnimationFrame(syncSize);
+        requestAnimationFrame(() => syncSize(true));
       }
     });
     visObserver.observe(homeView, { attributes: true, attributeFilter: ['hidden', 'class'] });
   }
-  syncSize();
+
   syncDockState();
+  syncSize(true);
 
   let lastTime = performance.now();
   function animate(now) {
@@ -1359,6 +1414,11 @@ export function initPhysique3D() {
     lastTime = now;
 
     if (document.hidden || (homeView && homeView.hidden)) return;
+
+    // Catch any late layout stabilization without zooming
+    if (lastValidWidth === 0 || lastValidHeight === 0) {
+      syncSize(true);
+    }
 
     if (!userPausedSpin && !isDragging && !hoveredMuscleId && !isPopupOpen) {
       turntable.rotation.y += dt * 0.42;
@@ -1375,7 +1435,8 @@ export function initPhysique3D() {
     setGender: (g) => loadPhysique(g, false),
     openMuscle: openMuscleSheet,
     setViewMode,
-    refreshHeatmap: handleLogRefresh
+    refreshHeatmap: handleLogRefresh,
+    reframe: () => syncSize(true)
   };
   return physiqueInstance;
 }
