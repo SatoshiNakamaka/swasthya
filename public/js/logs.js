@@ -937,7 +937,6 @@ export function initLogs({
           return false;
         }
         food.name = nextName;
-        // Refresh search results list gently so the renamed food reflects everywhere immediately
         const searchInp = document.getElementById('foodSearchInput');
         searchInp?.dispatchEvent(new Event('input', { bubbles: true }));
         showToast(`✓ Renamed to "${nextName}"`);
@@ -975,15 +974,24 @@ export function initLogs({
     enhanceSavedDishTitles();
   }
 
+  // Non-looping inspector enhancer (observes only #inspMacroGrid childList and coalesces via rAF)
   let lastInspSig = '';
+  let inspRafPending = false;
+
   const updateInspectorEnhancements = () => {
+    inspRafPending = false;
     const st = getState?.();
     const food = st?.selectedFood;
 
     if (inspNameEl) {
       const canRename = Boolean(isRenameableSelectedFood(food));
-      inspNameEl.classList.toggle('editable-name', canRename);
-      inspNameEl.title = canRename ? 'Click name to rename saved food' : '';
+      if (inspNameEl.classList.contains('editable-name') !== canRename) {
+        inspNameEl.classList.toggle('editable-name', canRename);
+      }
+      const nextTitle = canRename ? 'Click name to rename saved food' : '';
+      if (inspNameEl.title !== nextTitle) {
+        inspNameEl.title = nextTitle;
+      }
     }
 
     if (!inspDensityEl) return;
@@ -1013,13 +1021,23 @@ export function initLogs({
     `;
   };
 
+  const scheduleInspectorEnhancements = () => {
+    if (inspRafPending) return;
+    inspRafPending = true;
+    requestAnimationFrame(updateInspectorEnhancements);
+  };
+
+  const macroGridEl = document.getElementById('inspMacroGrid');
+  if (macroGridEl) {
+    const macroObs = new MutationObserver(scheduleInspectorEnhancements);
+    macroObs.observe(macroGridEl, { childList: true });
+  }
+
   const explorerSheet = document.getElementById('foodExplorerSheet');
   if (explorerSheet) {
-    const inspObs = new MutationObserver(() => queueMicrotask(updateInspectorEnhancements));
-    inspObs.observe(explorerSheet, { childList: true, subtree: true, attributes: true });
-    explorerSheet.addEventListener('click', () => setTimeout(updateInspectorEnhancements, 20));
-    explorerSheet.addEventListener('input', () => setTimeout(updateInspectorEnhancements, 20));
-    explorerSheet.addEventListener('change', () => setTimeout(updateInspectorEnhancements, 20));
+    explorerSheet.addEventListener('click', scheduleInspectorEnhancements);
+    explorerSheet.addEventListener('input', scheduleInspectorEnhancements);
+    explorerSheet.addEventListener('change', scheduleInspectorEnhancements);
   }
 
   function getTargetsNow() {
