@@ -1,7 +1,7 @@
 // Swasthya Daily Vyayam & Ahar Logs — Complete Engine
-// Includes Strength vs. Duration Workout Modes, Double Progression, Akhada/Sport Presets,
-// Biomechanics Drawer, Custom Meal Composer, Click-to-Rename Saved Foods & Meals,
-// Protein-Density Tags, 1-Tap Repeat Yesterday, Empirical Nutrition Notes & Day Summary.
+// Includes Strength vs. Duration Workout Modes, Set Types (Working/Failure/Warmup/Drop),
+// Live Epley e1RM Preview, Double Progression, Akhada/Sport Presets, Biomechanics Drawer,
+// Custom Meal Composer, Click-to-Rename Saved Foods & Meals, Protein-Density Tags & Day Summary.
 
 import {
   DAILY_VALUES,
@@ -22,6 +22,7 @@ const PROFILE_KEY = 'desi_akhada_profile_v1';
 const THALIS_STORAGE_KEY = 'swasthya_saved_thalis_v1';
 const SAVED_DISHES_KEY = 'desi_akhada_saved_foods_v1';
 const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Pre/Post-Workout', 'Dinner'];
+const SET_TYPES = ['Working', 'Failure', 'Warmup', 'Drop'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -95,6 +96,15 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function computeEpley1RM(weightKg, reps) {
+  const kg = Number(weightKg) || 0;
+  const r = Math.max(0, Number(reps) || 0);
+  if (kg <= 0 || r <= 0) return 0;
+  if (r === 1) return Number(kg.toFixed(1));
+  const effReps = Math.min(r, 15);
+  return Number((kg * (1 + effReps / 30)).toFixed(1));
 }
 
 function readLogs() {
@@ -364,6 +374,7 @@ export function initLogs({
   let modalOpen = false;
   let modalDate = todayKey;
   let quickLogMetricMode = 'strength'; // 'strength' | 'duration'
+  let selectedSetType = 'Working';     // 'Working' | 'Failure' | 'Warmup' | 'Drop'
 
   const els = {
     todayDateSub: document.getElementById('todayDateSub'),
@@ -414,15 +425,38 @@ export function initLogs({
     els.vyUnitSelect.appendChild(minOpt);
   }
 
-  // ==================== STRENGTH vs DURATION MODE + AKHADA/SPORT PRESETS ====================
+  // ==================== STRENGTH vs DURATION MODE, SET TYPES & LIVE e1RM ====================
   let dpBannerEl = null;
   let bioDrawerEl = null;
+  let setMetaBarEl = null;
+  let e1rmPreviewEl = null;
   let modeStrengthBtn = null;
   let modeDurationBtn = null;
   let durMinInput = null;
   let durDistInput = null;
   let durIntensitySelect = null;
   let durBurnInput = null;
+
+  function setActiveSetType(nextType) {
+    selectedSetType = SET_TYPES.includes(nextType) ? nextType : 'Working';
+    setMetaBarEl?.querySelectorAll('.vy-set-type-chip').forEach((chip) => {
+      const isAct = chip.dataset.setType === selectedSetType;
+      chip.classList.toggle('active', isAct);
+      chip.setAttribute('aria-pressed', String(isAct));
+    });
+  }
+
+  function updateE1rmPreview() {
+    if (!e1rmPreviewEl) return;
+    if (quickLogMetricMode !== 'strength' || els.vyUnitSelect?.value !== 'reps') {
+      e1rmPreviewEl.textContent = '';
+      return;
+    }
+    const kg = Number(els.vyWeightInput?.value) || 0;
+    const reps = Number(els.vyRepsInput?.value) || 0;
+    const est = computeEpley1RM(kg, reps);
+    e1rmPreviewEl.textContent = est > 0 ? `Est. 1RM: ${est} kg` : 'Bodyweight';
+  }
 
   function setQuickLogMetricMode(mode) {
     quickLogMetricMode = mode === 'duration' ? 'duration' : 'strength';
@@ -440,9 +474,12 @@ export function initLogs({
       el.hidden = !isDur;
     });
 
+    if (setMetaBarEl) setMetaBarEl.hidden = isDur;
     if (els.vySetsInput) els.vySetsInput.required = !isDur;
     if (els.vyRepsInput) els.vyRepsInput.required = !isDur;
     if (durMinInput) durMinInput.required = isDur;
+
+    updateE1rmPreview();
   }
 
   if (els.vyManualForm && !els.vyManualForm.querySelector('#vyPresetStrip')) {
@@ -479,6 +516,7 @@ export function initLogs({
           els.vyRepsInput.value = preset.reps;
           els.vyUnitSelect.value = preset.unit;
           els.vyWeightInput.value = preset.weightKg > 0 ? preset.weightKg : '';
+          updateE1rmPreview();
         }
         applyPreviousSessionPrefill(els.vyExNameInput.value);
       });
@@ -544,9 +582,29 @@ export function initLogs({
       durDistInput = formGrid.querySelector('#vyDistanceKmInput');
       durIntensitySelect = formGrid.querySelector('#vyIntensitySelect');
       durBurnInput = formGrid.querySelector('#vyBurnKcalInput');
+
+      // 4. Set Type Selector (Working / Failure / Warmup / Drop) + Live Epley e1RM
+      setMetaBarEl = document.createElement('div');
+      setMetaBarEl.id = 'vySetMetaBar';
+      setMetaBarEl.className = 'vy-set-meta-bar';
+      setMetaBarEl.innerHTML = `
+        <div class="vy-set-type-group" role="group" aria-label="Set Type">
+          ${SET_TYPES.map(
+            (t) =>
+              `<button type="button" class="vy-set-type-chip${t === 'Working' ? ' active' : ''}" data-set-type="${t}" aria-pressed="${t === 'Working'}">${t}</button>`
+          ).join('')}
+        </div>
+        <span class="vy-e1rm-preview" id="vyE1rmPreview">Bodyweight</span>
+      `;
+      formGrid.insertAdjacentElement('afterend', setMetaBarEl);
+      e1rmPreviewEl = setMetaBarEl.querySelector('#vyE1rmPreview');
+
+      setMetaBarEl.querySelectorAll('.vy-set-type-chip').forEach((chip) => {
+        chip.addEventListener('click', () => setActiveSetType(chip.dataset.setType));
+      });
     }
 
-    // 4. Double-Progression Banner & Collapsible Biomechanics Drawer
+    // 5. Double-Progression Banner & Collapsible Biomechanics Drawer
     dpBannerEl = document.createElement('div');
     dpBannerEl.id = 'vyDoubleProgBanner';
     dpBannerEl.className = 'vy-dp-banner';
@@ -566,6 +624,8 @@ export function initLogs({
   } else {
     dpBannerEl = document.getElementById('vyDoubleProgBanner');
     bioDrawerEl = document.getElementById('vyBiomechanicsDrawer');
+    setMetaBarEl = document.getElementById('vySetMetaBar');
+    e1rmPreviewEl = document.getElementById('vyE1rmPreview');
     modeStrengthBtn = document.getElementById('vyModeStrengthBtn');
     modeDurationBtn = document.getElementById('vyModeDurationBtn');
     durMinInput = document.getElementById('vyDurationMinInput');
@@ -573,6 +633,12 @@ export function initLogs({
     durIntensitySelect = document.getElementById('vyIntensitySelect');
     durBurnInput = document.getElementById('vyBurnKcalInput');
   }
+
+  [els.vyWeightInput, els.vyRepsInput, els.vyUnitSelect].forEach((el) => {
+    el?.addEventListener('input', updateE1rmPreview);
+    el?.addEventListener('change', updateE1rmPreview);
+  });
+  updateE1rmPreview();
 
   // ==================== CUSTOM MEAL COMPOSER SHEET (SAVE & LOG WITH CUSTOM NAMES) ====================
   document.getElementById('customMealComposerSheet')?.remove();
@@ -853,7 +919,6 @@ export function initLogs({
   customMealBackdrop.querySelector('#cmSaveOnlyBtn').addEventListener('click', () => commitCustomMeal(false));
   customMealBackdrop.querySelector('#cmSaveAndLogBtn').addEventListener('click', () => commitCustomMeal(true));
 
-  // Inject "+ Custom Meal" button directly in Ahar actions bar if not already present
   const aharActionsBar = document.querySelector('#aharView .today-actions');
   if (aharActionsBar && !document.getElementById('openCustomMealBtn')) {
     const cmBtn = document.createElement('button');
@@ -898,7 +963,6 @@ export function initLogs({
     els.ahMealSlotsList.insertAdjacentElement('afterend', notesEl);
   }
 
-  // Live Protein-Density Badge + Click-on-Name Rename inside Log Food (#foodExplorerSheet) & Saved Dishes (#savedFoodsGrid)
   let inspDensityEl = document.getElementById('aharInspDensityNote');
   if (!inspDensityEl && els.logInspFoodBtn?.parentElement) {
     inspDensityEl = document.createElement('div');
@@ -945,7 +1009,6 @@ export function initLogs({
     });
   }
 
-  // Allow clicking any saved dish name in #savedFoodsGrid (Meal Builder -> Saved Custom Dishes) to rename it
   const savedFoodsGrid = document.getElementById('savedFoodsGrid');
   if (savedFoodsGrid) {
     const enhanceSavedDishTitles = () => {
@@ -974,7 +1037,7 @@ export function initLogs({
     enhanceSavedDishTitles();
   }
 
-  // Non-looping inspector enhancer (observes only #inspMacroGrid childList and coalesces via rAF)
+  // Non-looping inspector enhancer (observes only #inspMacroGrid childList, coalesced via rAF)
   let lastInspSig = '';
   let inspRafPending = false;
 
@@ -1195,6 +1258,7 @@ export function initLogs({
     exerciseName,
     akhadaName = '',
     metricMode = 'strength',
+    setType = 'Working',
     sets = 1,
     reps = 1,
     unit = 'reps',
@@ -1215,6 +1279,10 @@ export function initLogs({
     const cleanReps = isDur ? cleanDur : Math.max(1, Number(reps) || 1);
     const cleanUnit = isDur ? 'min' : unit;
     const cleanKg = isDur ? 0 : Math.max(0, Number(weightKg) || 0);
+    const cleanSetType = isDur ? '' : (SET_TYPES.includes(setType) ? setType : 'Working');
+    const est1rm = !isDur && cleanUnit === 'reps' && cleanKg > 0
+      ? computeEpley1RM(cleanKg, cleanReps)
+      : 0;
 
     const prev = findLastWorkoutLog(exerciseName);
     const progressed = didBeatPrevious(prev, {
@@ -1232,10 +1300,12 @@ export function initLogs({
       exerciseName,
       akhadaName,
       metricMode: isDur ? 'duration' : 'strength',
+      setType: cleanSetType,
       sets: cleanSets,
       reps: cleanReps,
       unit: cleanUnit,
       weightKg: cleanKg,
+      est1rm,
       durationMin: cleanDur,
       distanceKm: cleanDist,
       intensity: isDur ? intensity || 'Moderate' : '',
@@ -1251,7 +1321,7 @@ export function initLogs({
     if (!silent) {
       const desc = isDur
         ? `${cleanDur} min${cleanDist ? ` • ${cleanDist} km` : ''}`
-        : `${cleanSets} × ${cleanReps} ${cleanUnit}`;
+        : `${cleanSets} × ${cleanReps} ${cleanUnit}${cleanKg ? ` @ ${cleanKg} kg` : ''}`;
       showToast(`✓ Logged ${exerciseName} (${desc})${progressed ? ' • ↑ Progress' : ''}`);
     }
   }
@@ -1266,6 +1336,7 @@ export function initLogs({
       const cleanReps = Math.max(1, Number(item.reps) || 1);
       const unit = item.mode === 'hold' ? 'sec' : isDur ? 'min' : 'reps';
       const cleanKg = isDur ? 0 : Math.max(0, Number(item.weightKg) || 0);
+      const est1rm = !isDur && unit === 'reps' && cleanKg > 0 ? computeEpley1RM(cleanKg, cleanReps) : 0;
       const prev = findLastWorkoutLog(item.englishName);
       const progressed = didBeatPrevious(prev, {
         sets: cleanSets,
@@ -1280,10 +1351,12 @@ export function initLogs({
         exerciseName: item.englishName,
         akhadaName: item.akhadaName || '',
         metricMode: isDur ? 'duration' : 'strength',
+        setType: isDur ? '' : 'Working',
         sets: cleanSets,
         reps: cleanReps,
         unit,
         weightKg: cleanKg,
+        est1rm,
         durationMin: isDur ? cleanReps : 0,
         distanceKm: 0,
         intensity: isDur ? 'Moderate' : '',
@@ -1500,7 +1573,17 @@ export function initLogs({
       else if (kind === 'akhada') srcTag = '<span class="log-tag tag-akhada">Akhada</span>';
       else if (kind === 'sport') srcTag = '<span class="log-tag tag-sport">Duration / Sport</span>';
 
+      let setTypeTag = '';
+      if (!isDur && w.setType === 'Failure') setTypeTag = '<span class="log-tag tag-failure">Failure</span>';
+      else if (!isDur && w.setType === 'Warmup') setTypeTag = '<span class="log-tag tag-warmup">Warmup</span>';
+      else if (!isDur && w.setType === 'Drop') setTypeTag = '<span class="log-tag tag-drop">Drop Set</span>';
+
       const prTag = w.progressed ? '<span class="log-tag tag-pr">↑ Progress</span>' : '';
+
+      const est1rmVal = !isDur && w.unit === 'reps' && Number(w.weightKg) > 0
+        ? (Number(w.est1rm) || computeEpley1RM(w.weightKg, w.reps))
+        : 0;
+      const e1rmTag = est1rmVal > 0 ? `<span class="log-tag tag-e1rm">e1RM ${est1rmVal} kg</span>` : '';
 
       let metricHtml = '';
       if (isDur) {
@@ -1520,6 +1603,8 @@ export function initLogs({
           <div class="log-entry-top">
             <strong>${escapeHtml(w.exerciseName)}</strong>
             ${srcTag}
+            ${setTypeTag}
+            ${e1rmTag}
             ${prTag}
           </div>
           <div class="log-entry-meta">
@@ -2152,6 +2237,7 @@ export function initLogs({
       }
       if (els.vyPrevSessionHint) els.vyPrevSessionHint.textContent = '';
       if (dpBannerEl) dpBannerEl.hidden = true;
+      updateE1rmPreview();
       return;
     }
 
@@ -2167,6 +2253,8 @@ export function initLogs({
       els.vyRepsInput.value = prev.reps;
       els.vyUnitSelect.value = prev.unit || 'reps';
       els.vyWeightInput.value = prev.weightKg > 0 ? prev.weightKg : '';
+      if (prev.setType) setActiveSetType(prev.setType);
+      updateE1rmPreview();
     }
 
     if (els.vyPrevSessionHint) {
@@ -2204,6 +2292,7 @@ export function initLogs({
             els.vyRepsInput.value = advice.apply.reps;
             els.vyUnitSelect.value = advice.apply.unit;
             els.vyWeightInput.value = advice.apply.weightKg > 0 ? advice.apply.weightKg : '';
+            updateE1rmPreview();
           }
           showToast(`Target applied: ${advice.btnLabel}`);
         });
@@ -2261,6 +2350,7 @@ export function initLogs({
         exerciseName,
         akhadaName,
         metricMode: 'strength',
+        setType: selectedSetType,
         sets: els.vySetsInput.value,
         reps: els.vyRepsInput.value,
         unit: els.vyUnitSelect.value,
@@ -2271,6 +2361,7 @@ export function initLogs({
     }
 
     els.vyNotesInput.value = '';
+    setActiveSetType('Working');
     if (dpBannerEl) dpBannerEl.hidden = true;
     if (bioDrawerEl) {
       bioDrawerEl.hidden = true;
@@ -2429,6 +2520,7 @@ export function initLogs({
             exerciseName: st.selected.englishName,
             akhadaName: st.selected.akhadaName,
             metricMode: 'strength',
+            setType: 'Working',
             sets: tgt.sets,
             reps: tgt.reps,
             unit: st.selected.mode === 'hold' ? 'sec' : 'reps',

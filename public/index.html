@@ -32,7 +32,7 @@
 </head>
 <body data-mode="vyayam" data-view="home" class="is-booting">
 
-  <!-- ==================== FULL-SCREEN IMMERSIVE BOOT LOADER (MASKS 3D LOAD) ==================== -->
+  <!-- ==================== FULL-SCREEN IMMERSIVE BOOT LOADER ==================== -->
   <div class="boot-loader" id="swasthyaBootLoader" role="status" aria-live="polite" aria-label="Loading Swasthya">
     <div class="boot-ambient" aria-hidden="true">
       <svg class="boot-mandala" viewBox="0 0 420 420" fill="none">
@@ -70,7 +70,7 @@
     </div>
   </div>
 
-  <!-- ==================== FULL-SCREEN MINIMALIST LOGIN / SIGNUP SCREEN ==================== -->
+  <!-- ==================== FULL-SCREEN MINIMALIST AUTH SCREEN ==================== -->
   <section class="auth-screen" id="swasthyaAuthScreen" aria-hidden="true" hidden>
     <div class="auth-float-bg" aria-hidden="true">
       <svg class="auth-vec auth-vec-mandala" viewBox="0 0 360 360" fill="none">
@@ -134,7 +134,7 @@
             </div>
             <div>
               <strong>Double Progression &amp; Sadhana Graphs</strong>
-              <small>Auto-prefilled sessions, Akhada conditioning, and cloud D1 sync across devices.</small>
+              <small>Auto-prefilled sessions, Akhada conditioning, e1RM PRs, and cloud D1 sync.</small>
             </div>
           </article>
         </div>
@@ -203,32 +203,78 @@
     <div class="bg-grain"></div>
   </div>
 
-  <!-- Minimalist Top Navigation -->
-  <header class="topbar" id="top">
-    <div class="topbar-saffron-line" aria-hidden="true"></div>
-    <div class="container topbar-inner">
-      <a href="#top" class="brand" id="brandHome">
-        <img src="./logo.svg" alt="Swasthya Logo" class="brand-logo" />
-        <span class="brand-wordmark"><strong>Swasthya</strong></span>
-      </a>
+  <!-- ==================== DESKTOP APP SHELL (FIXED LEFT RAIL + MAIN WORKSPACE) ==================== -->
+  <div class="app-shell" id="appShell">
 
-      <!-- Clean 3-Tab Switcher: Home (Shareera) • Vyayam • Ahar -->
-      <nav class="realm-switch realm-switch-3" role="tablist" aria-label="Primary Navigation">
-        <span class="realm-thumb" id="realmThumb" hidden></span>
-        <button type="button" class="realm-btn active" id="modeHomeBtn" data-target="home" role="tab" aria-selected="true">
-          <span>Home</span>
-        </button>
-        <button type="button" class="realm-btn" id="modeVyayamBtn" data-target="vyayam" role="tab" aria-selected="false">
-          <span>Vyayam</span>
-        </button>
-        <button type="button" class="realm-btn" id="modeAharBtn" data-target="ahar" role="tab" aria-selected="false">
-          <span>Ahar</span>
-        </button>
-      </nav>
+    <!-- LEFT NAVIGATION RAIL -->
+    <aside class="app-rail" id="appRail" aria-label="Workspace Navigation">
+      <div class="rail-top">
+        <a href="#top" class="brand rail-brand" id="brandHome">
+          <img src="./logo.svg" alt="Swasthya Logo" class="brand-logo" />
+          <div class="rail-brand-text">
+            <strong>Swasthya</strong>
+            <span>स्वास्थ्य</span>
+          </div>
+        </a>
+      </div>
 
-      <div class="topbar-controls">
-        <button type="button" class="btn btn-ghost btn-sm topbar-auth-btn" id="openAuthScreenBtn" title="Account & Cloud Sync">Sign In</button>
-        <div class="theme-switch" id="themeSwitch" role="group" aria-label="Color Theme">
+      <!-- Primary Realms (keeps .realm-switch & exact IDs for app.js + ux-motion.js) -->
+      <div class="rail-section">
+        <span class="rail-group-label">Realms</span>
+        <nav class="realm-switch realm-switch-3 rail-nav-list" role="tablist" aria-label="Primary Navigation">
+          <span class="realm-thumb" id="realmThumb" hidden></span>
+          <button type="button" class="realm-btn rail-nav-item active" id="modeHomeBtn" data-target="home" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v12M7.5 10.5l4.5 1.8 4.5-1.8M9 21l3-5.5L15 21"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="realm-btn rail-nav-item" id="modeVyayamBtn" data-target="vyayam" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+            <span>Vyayam</span>
+          </button>
+          <button type="button" class="realm-btn rail-nav-item" id="modeAharBtn" data-target="ahar" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 0 16 0H4Z"/><path d="M9 9c0-1.6.7-2.6 1.5-3.5M14.5 9c0-1.6.7-2.6 1.5-3.5"/></svg>
+            <span>Ahar</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Secondary Workspace Tools (moved out of cluttered header) -->
+      <div class="rail-section">
+        <span class="rail-group-label">Insights &amp; Tools</span>
+        <div class="rail-nav-list">
+          <button type="button" class="rail-nav-item" id="openAnalyticsBtn" aria-label="Open Analytics & Graphs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M16 7h5v5"/></svg>
+            <span data-i18n="btnGraphs">Graphs</span>
+          </button>
+          <button type="button" class="rail-nav-item" id="openDaySummaryBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span data-i18n="btnSummary">Summary</span>
+          </button>
+          <button type="button" class="rail-nav-item" id="openCalendarBtn" aria-label="Open Monthly Calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+            <span data-i18n="btnMonth">Calendar</span>
+          </button>
+          <button type="button" class="rail-nav-item" id="openHealthSyncBtn" aria-label="Open Health & Wearables Sync">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6a5.5 5.5 0 0 0-7.8 0L12 5.2l-.6-.6a5.5 5.5 0 0 0-7.8 7.8l.6.6L12 20.8l7.8-7.8.6-.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+            <span data-i18n="btnHealth">Health Sync</span>
+          </button>
+          <button type="button" class="rail-nav-item" id="openRestTimerBtn" aria-label="Open Rest Timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+            <span>Rest Timer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Rail: Account, Menu & Theme Switcher -->
+      <div class="rail-footer">
+        <div class="rail-account-row topbar-controls">
+          <button type="button" class="greeting-avatar-btn" id="greetingAvatarBtn" aria-label="Open Workspace Menu" title="Database &amp; Menu">
+            <span id="greetingAvatar">S</span>
+          </button>
+          <button type="button" class="rail-auth-btn" id="openAuthScreenBtn" title="Account &amp; Cloud Sync">Sign In</button>
+        </div>
+
+        <div class="theme-switch rail-theme-switch" id="themeSwitch" role="group" aria-label="Color Theme">
           <button type="button" class="theme-btn" data-theme-choice="light" title="Light Mode" aria-label="Light Mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
@@ -240,369 +286,380 @@
           </button>
         </div>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <!-- ==================== QUIET GREETING BAR + COLLAPSIBLE WEEK STRIP ==================== -->
-  <section class="today-header container" aria-label="Today Overview">
-    <div class="today-top-row">
-      <div class="greeting-identity">
-        <button type="button" class="greeting-avatar-btn" id="greetingAvatarBtn" aria-label="Open Navigation Menu">
-          <span id="greetingAvatar">S</span>
-        </button>
-        <div class="greeting-stack">
-          <h1 class="today-greeting">
-            <span data-i18n="greetingPrefix">Namaste,</span>
-            <button type="button" class="greeting-name-btn" id="greetingProfileTrigger" title="Click to open your Profile &amp; Targets">
-              <span class="accent-text" id="greetingName">Sadhak</span>
-            </button>
-          </h1>
-          <button type="button" class="date-toggle-pill" id="toggleWeekStripBtn" aria-expanded="false" aria-controls="weekStripWrap">
-            <span class="today-date-sub" id="todayDateSub">Today</span>
-            <span class="date-caret" aria-hidden="true">▾</span>
-          </button>
-        </div>
-      </div>
+    <!-- MAIN CONTENT COLUMN -->
+    <div class="app-main-col" id="top">
 
-      <div class="today-header-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="jumpTodayBtn" hidden>Today</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="openHealthSyncBtn" aria-label="Open Health & Wearables Sync">Health Sync</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="openAnalyticsBtn" aria-label="Open Analytics & Graphs">Graphs</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="openDaySummaryBtn">Summary</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="openCalendarBtn" aria-label="Open Monthly Calendar">Month</button>
-      </div>
-    </div>
-
-    <div class="week-strip-wrap" id="weekStripWrap" hidden>
-      <div class="week-strip-bar">
-        <button type="button" class="week-nav-btn" id="prevWeekBtn" aria-label="Previous week">‹</button>
-        <div class="week-strip" id="weekStrip"></div>
-        <button type="button" class="week-nav-btn" id="nextWeekBtn" aria-label="Next week">›</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 0: HOME (TOP-ALIGNED 3-COLUMN COCKPIT + SEAMLESS 3D CENTER) ==================== -->
-  <main id="homeView" class="realm-view active-view">
-    <section class="home-shell container">
-      <div class="home-grid home-cockpit">
-        <!-- LEFT RAIL -->
-        <aside class="home-rail home-rail-left">
-          <div class="minimal-card home-rings-card">
-            <div class="minimal-card-head">
-              <div>
-                <span class="kicker-quiet">Daily Balance</span>
-                <h2 class="minimal-title" data-i18n="homeRingsTitle">Today at a Glance</h2>
-              </div>
-              <span class="streak-pill" id="homeStreakMirror">0d Streak</span>
-            </div>
-
-            <div class="home-rings-row">
-              <div class="ring-metric">
-                <div class="ring-wrap">
-                  <svg class="ring-svg" viewBox="0 0 88 88">
-                    <circle class="ring-track" cx="44" cy="44" r="36" />
-                    <circle class="ring-fill ring-kcal" id="homeKcalArc" cx="44" cy="44" r="36" />
-                  </svg>
-                  <strong class="ring-val" id="homeKcalVal">0</strong>
-                </div>
-                <span class="ring-label">Calories</span>
-                <small class="ring-sub" id="homeKcalSub">/ 2400 kcal</small>
-              </div>
-
-              <div class="ring-metric">
-                <div class="ring-wrap">
-                  <svg class="ring-svg" viewBox="0 0 88 88">
-                    <circle class="ring-track" cx="44" cy="44" r="36" />
-                    <circle class="ring-fill ring-pro" id="homeProArc" cx="44" cy="44" r="36" />
-                  </svg>
-                  <strong class="ring-val" id="homeProVal">0g</strong>
-                </div>
-                <span class="ring-label">Protein</span>
-                <small class="ring-sub" id="homeProSub">/ 150g</small>
-              </div>
-
-              <div class="ring-metric">
-                <div class="ring-wrap">
-                  <svg class="ring-svg" viewBox="0 0 88 88">
-                    <circle class="ring-track" cx="44" cy="44" r="36" />
-                    <circle class="ring-fill ring-water" id="homeWaterArc" cx="44" cy="44" r="36" />
-                  </svg>
-                  <strong class="ring-val" id="homeWaterVal">0L</strong>
-                </div>
-                <span class="ring-label">Jal</span>
-                <small class="ring-sub" id="homeWaterSub">/ 3.0L</small>
-              </div>
-            </div>
-          </div>
-
-          <div class="minimal-card home-pulse-card">
-            <div class="minimal-card-head">
-              <div>
-                <span class="kicker-quiet">Today's Discipline</span>
-                <h2 class="minimal-title" data-i18n="homePulseTitle">Daily Pulse</h2>
-              </div>
-              <button type="button" class="text-action-btn" id="homeOpenAharBtn">View Ahar ›</button>
-            </div>
-            <div class="home-pulse-stats">
-              <div class="pulse-item">
-                <strong id="homeSetsCount">0</strong>
-                <span>Sets Logged</span>
-              </div>
-              <div class="pulse-divider"></div>
-              <div class="pulse-item">
-                <strong id="homeMealsCount">0</strong>
-                <span>Meals Logged</span>
-              </div>
-              <div class="pulse-divider"></div>
-              <div class="pulse-item">
-                <strong id="homeKcalLeft">0</strong>
-                <span>kcal Left</span>
-              </div>
-            </div>
-
-            <button type="button" class="home-health-strip" id="homeHealthTileBtn" title="Sync steps &amp; metrics from Apple Health, Google Fit or Health Connect">
-              <span class="home-health-label">Synced Steps</span>
-              <strong id="homeStepsVal">—</strong>
-              <span class="home-health-link">Sync ›</span>
-            </button>
-          </div>
-
-          <div class="minimal-card home-sadhana-card" id="homeWeekConsistencyCard">
-            <div class="minimal-card-head" style="margin-bottom:10px;">
-              <div>
-                <span class="kicker-quiet">7-Day Sadhana</span>
-                <h2 class="minimal-title" data-i18n="homeRhythmTitle">Weekly Rhythm</h2>
-              </div>
-              <span class="streak-pill" id="homeSadhanaRatioBadge">0 / 7d</span>
-            </div>
-            <div class="sadhana-dots-row" id="homeSadhanaDots"></div>
-            <div class="sadhana-card-foot">
-              <span class="muted" id="homeSadhanaAvgText">Log Vyayam or Ahar to track weekly rhythm</span>
-            </div>
-          </div>
-        </aside>
-
-        <!-- CENTERPIECE: Seamless Frameless 3D Revolving Shareera Stage -->
-        <div class="physique-stage-card physique-stage-seamless" id="physiqueStageHost">
-          <span class="sr-only" id="homeGenderBadge">Male Model</span>
-
-          <div class="shareera-icon-dock" id="shareeraIconDock" role="toolbar" aria-label="3D Shareera Controls">
-            <button type="button" class="stage-icon-btn" id="shareeraModeToggleBtn" data-tooltip="7-Day Volume Heatmap" aria-label="Toggle 7-Day Volume Heatmap" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.2-3 6.2-3 10a5 5 0 0 0 10 0c0-3.2-2.2-5.4-3-7.5-.7 1.8-2 2.4-2.5 2.4 0-1.8-.3-3.5-1.5-4.9Z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18"/></svg>
-            </button>
-
-            <button type="button" class="stage-icon-btn" id="physiqueSpinToggleBtn" data-tooltip="Pause Turntable" aria-label="Pause or resume rotation" aria-pressed="false">
-              <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-              <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-            </button>
-
-            <button type="button" class="stage-icon-btn" id="shareeraGenderToggleBtn" data-tooltip="Switch Male / Female" aria-label="Switch 3D physique model">
-              <svg class="icon-male" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4M15 5h4v4"/></svg>
-              <svg class="icon-female" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg>
-            </button>
-          </div>
-
-          <div class="physique-canvas-mount" id="physiqueCanvasMount">
-            <svg class="stage-mandala" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-              <circle cx="180" cy="180" r="158" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9" />
-              <circle cx="180" cy="180" r="124" stroke="currentColor" stroke-width="0.9" />
-              <circle cx="180" cy="180" r="88" stroke="currentColor" stroke-width="0.8" stroke-dasharray="5 8" />
-            </svg>
-            <div class="stage-placeholder" id="physiquePlaceholder">
-              <img src="./logo.svg" alt="" class="stage-placeholder-emblem" />
-              <p class="stage-placeholder-title">3D Physique Stage Ready</p>
-              <small>Revolving interactive anatomy loads here. Tap any muscle to inspect form cues &amp; log sets.</small>
-            </div>
-          </div>
-
-          <div class="physique-stage-foot">
-            <span class="muted">Drag to orbit • Tap any muscle</span>
-            <button type="button" class="text-action-btn" id="homeOpenVyayamBtn">Go to Vyayam ›</button>
-          </div>
-        </div>
-
-        <!-- RIGHT RAIL -->
-        <aside class="home-rail home-rail-right">
-          <div class="minimal-card home-actions-card">
-            <div class="minimal-card-head" style="margin-bottom:10px;">
-              <div>
-                <span class="kicker-quiet">Quick Log</span>
-                <h2 class="minimal-title" data-i18n="homeQuickTitle">Log in One Tap</h2>
-              </div>
-            </div>
-            <div class="home-quick-grid">
-              <button type="button" class="quick-tile" id="homeQuickWorkoutBtn">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>Log Workout</strong>
-                  <small>Strength sets or duration sports</small>
-                </div>
+      <!-- SINGLE ULTRA-CLEAN TOP UTILITY BAR (Replaces Double Stacked Header) -->
+      <header class="app-topbar today-header" aria-label="Workspace Controls">
+        <div class="app-topbar-inner">
+          <div class="topbar-left-group">
+            <h1 class="today-greeting">
+              <span data-i18n="greetingPrefix">Namaste,</span>
+              <button type="button" class="greeting-name-btn" id="greetingProfileTrigger" title="Click to open your Profile &amp; Targets">
+                <span class="accent-text" id="greetingName">Sadhak</span>
               </button>
-              <button type="button" class="quick-tile" id="homeQuickMealBtn">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>Log Meal</strong>
-                  <small>Indian IFCT &amp; global foods</small>
-                </div>
+            </h1>
+
+            <div class="date-stepper-pill">
+              <button type="button" class="date-step-arrow" id="quickDatePrevBtn" aria-label="Previous day" title="Previous day">‹</button>
+              <button type="button" class="date-toggle-pill" id="toggleWeekStripBtn" aria-expanded="false" aria-controls="weekStripWrap">
+                <span class="today-date-sub" id="todayDateSub">Today</span>
+                <span class="date-caret" aria-hidden="true">▾</span>
               </button>
-              <button type="button" class="quick-tile quick-tile-water" id="homeQuickWaterBtn" data-quick-water="250">
-                <span class="quick-tile-icon">+</span>
-                <div>
-                  <strong>+250 ml Jal</strong>
-                  <small id="homeWaterQuickSub">Tap to add a glass</small>
-                </div>
-              </button>
+              <button type="button" class="date-step-arrow" id="quickDateNextBtn" aria-label="Next day" title="Next day">›</button>
             </div>
+
+            <button type="button" class="btn btn-ghost btn-sm" id="jumpTodayBtn" hidden>Today</button>
           </div>
 
-          <div class="minimal-card home-focus-card" id="homeShareeraFocusCard">
-            <div class="minimal-card-head" style="margin-bottom:12px;">
-              <div>
-                <span class="kicker-quiet">7-Day Volume</span>
-                <h2 class="minimal-title" data-i18n="homeFocusTitle">Shareera Focus</h2>
+          <div class="topbar-right-group">
+            <button type="button" class="cmd-trigger-btn" id="openCmdPaletteBtn" aria-label="Quick Actions and Search (Ctrl+K)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span>Quick Log or Jump...</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="week-strip-wrap" id="weekStripWrap" hidden>
+          <div class="week-strip-bar">
+            <button type="button" class="week-nav-btn" id="prevWeekBtn" aria-label="Previous week">‹</button>
+            <div class="week-strip" id="weekStrip"></div>
+            <button type="button" class="week-nav-btn" id="nextWeekBtn" aria-label="Next week">›</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== VIEW 0: HOME (CALM 4-CARD BENTO + SEAMLESS 3D HERO) ==================== -->
+      <main id="homeView" class="realm-view active-view">
+        <section class="home-shell app-canvas">
+          <div class="home-grid home-cockpit">
+
+            <!-- LEFT RAIL: 2 Airy Cards (Unified Fuel/Pulse + Weekly Rhythm) -->
+            <aside class="home-rail home-rail-left">
+              <div class="bento-card home-fuel-card">
+                <div class="bento-card-head">
+                  <div>
+                    <span class="kicker-quiet">Daily Fuel</span>
+                    <h2 class="bento-title" data-i18n="homeRingsTitle">Today at a Glance</h2>
+                  </div>
+                  <span class="streak-pill" id="homeStreakMirror">0d Streak</span>
+                </div>
+
+                <div class="home-rings-row">
+                  <div class="ring-metric">
+                    <div class="ring-wrap">
+                      <svg class="ring-svg" viewBox="0 0 88 88">
+                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                        <circle class="ring-fill ring-kcal" id="homeKcalArc" cx="44" cy="44" r="36" />
+                      </svg>
+                      <strong class="ring-val" id="homeKcalVal">0</strong>
+                    </div>
+                    <span class="ring-label">Calories</span>
+                    <small class="ring-sub" id="homeKcalSub">/ 2400</small>
+                  </div>
+
+                  <div class="ring-metric">
+                    <div class="ring-wrap">
+                      <svg class="ring-svg" viewBox="0 0 88 88">
+                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                        <circle class="ring-fill ring-pro" id="homeProArc" cx="44" cy="44" r="36" />
+                      </svg>
+                      <strong class="ring-val" id="homeProVal">0g</strong>
+                    </div>
+                    <span class="ring-label">Protein</span>
+                    <small class="ring-sub" id="homeProSub">/ 150g</small>
+                  </div>
+
+                  <div class="ring-metric">
+                    <div class="ring-wrap">
+                      <svg class="ring-svg" viewBox="0 0 88 88">
+                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                        <circle class="ring-fill ring-water" id="homeWaterArc" cx="44" cy="44" r="36" />
+                      </svg>
+                      <strong class="ring-val" id="homeWaterVal">0L</strong>
+                    </div>
+                    <span class="ring-label">Jal</span>
+                    <small class="ring-sub" id="homeWaterSub">/ 3.0L</small>
+                  </div>
+                </div>
+
+                <!-- Unified Discipline Strip (No duplicate second card) -->
+                <div class="fuel-metrics-strip">
+                  <div class="pulse-item">
+                    <strong id="homeSetsCount">0</strong>
+                    <span>Sets</span>
+                  </div>
+                  <div class="pulse-divider"></div>
+                  <div class="pulse-item">
+                    <strong id="homeMealsCount">0</strong>
+                    <span>Meals</span>
+                  </div>
+                  <div class="pulse-divider"></div>
+                  <div class="pulse-item">
+                    <strong id="homeKcalLeft">0</strong>
+                    <span>kcal Left</span>
+                  </div>
+                </div>
+
+                <!-- Compact Biometric Row: Synced Steps + 1-Tap Weigh-In -->
+                <div class="fuel-bio-row">
+                  <button type="button" class="bio-chip-btn" id="homeHealthTileBtn" title="Sync steps from Apple Health or Google Fit">
+                    <span>Steps</span>
+                    <strong id="homeStepsVal">—</strong>
+                  </button>
+                  <button type="button" class="bio-chip-btn" id="homeQuickWeightBtn" title="Log today's morning weight">
+                    <span>Weight</span>
+                    <strong id="homeLatestWeightVal">Log kg</strong>
+                  </button>
+                </div>
+
+                <div class="bento-card-foot">
+                  <button type="button" class="text-action-btn" id="homeOpenAharBtn">View Ahar ›</button>
+                </div>
               </div>
-              <span class="streak-pill" id="homeFocusTrainedBadge">0 / 14</span>
+
+              <!-- Card 2: Compact 7-Day Sadhana Consistency -->
+              <div class="bento-card home-sadhana-card" id="homeWeekConsistencyCard">
+                <div class="bento-card-head" style="margin-bottom:10px;">
+                  <div>
+                    <span class="kicker-quiet">7-Day Sadhana</span>
+                    <h2 class="bento-title" data-i18n="homeRhythmTitle">Weekly Rhythm</h2>
+                  </div>
+                  <span class="streak-pill" id="homeSadhanaRatioBadge">0 / 7d</span>
+                </div>
+                <div class="sadhana-dots-row" id="homeSadhanaDots"></div>
+                <div class="sadhana-card-foot">
+                  <span class="muted" id="homeSadhanaAvgText">Log Vyayam or Ahar to track weekly rhythm</span>
+                </div>
+              </div>
+            </aside>
+
+            <!-- CENTERPIECE: Frameless 3D Shareera Atlas -->
+            <div class="physique-stage-card physique-stage-seamless" id="physiqueStageHost">
+              <span class="sr-only" id="homeGenderBadge">Male Model</span>
+
+              <div class="shareera-icon-dock" id="shareeraIconDock" role="toolbar" aria-label="3D Shareera Controls">
+                <button type="button" class="stage-icon-btn" id="shareeraModeToggleBtn" data-tooltip="7-Day Volume Heatmap" aria-label="Toggle 7-Day Volume Heatmap" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.2-3 6.2-3 10a5 5 0 0 0 10 0c0-3.2-2.2-5.4-3-7.5-.7 1.8-2 2.4-2.5 2.4 0-1.8-.3-3.5-1.5-4.9Z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18"/></svg>
+                </button>
+
+                <button type="button" class="stage-icon-btn" id="physiqueSpinToggleBtn" data-tooltip="Pause Turntable" aria-label="Pause or resume rotation" aria-pressed="false">
+                  <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                  <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                </button>
+
+                <button type="button" class="stage-icon-btn" id="shareeraGenderToggleBtn" data-tooltip="Switch Male / Female" aria-label="Switch 3D physique model">
+                  <svg class="icon-male" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M19 5l-5.4 5.4M15 5h4v4"/></svg>
+                  <svg class="icon-female" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg>
+                </button>
+              </div>
+
+              <div class="physique-canvas-mount" id="physiqueCanvasMount">
+                <svg class="stage-mandala" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+                  <circle cx="180" cy="180" r="158" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9" />
+                  <circle cx="180" cy="180" r="124" stroke="currentColor" stroke-width="0.9" />
+                  <circle cx="180" cy="180" r="88" stroke="currentColor" stroke-width="0.8" stroke-dasharray="5 8" />
+                </svg>
+                <div class="stage-placeholder" id="physiquePlaceholder">
+                  <img src="./logo.svg" alt="" class="stage-placeholder-emblem" />
+                  <p class="stage-placeholder-title">3D Physique Stage Ready</p>
+                  <small>Revolving interactive anatomy loads here. Tap any muscle to inspect form cues &amp; log sets.</small>
+                </div>
+              </div>
+
+              <div class="physique-stage-foot">
+                <span class="muted">Drag to orbit • Tap any muscle</span>
+                <button type="button" class="text-action-btn" id="homeOpenVyayamBtn">Go to Vyayam ›</button>
+              </div>
             </div>
 
-            <div class="focus-bars-list" id="homeFocusBars"></div>
+            <!-- RIGHT RAIL: 2 Airy Cards (Coach Signal + Compact Quick Bar, and Shareera Focus) -->
+            <aside class="home-rail home-rail-right">
+              <div class="bento-card home-command-card">
+                <div class="coach-signal-box" id="homeCoachInsight">
+                  <span class="coach-signal-tag" id="homeCoachTag">Next Action</span>
+                  <p class="coach-signal-text" id="homeCoachText">Log your first meal or workout today to calibrate live targets.</p>
+                </div>
 
-            <div class="focus-missed-wrap" id="homeFocusMissedWrap">
-              <span class="focus-sub-label">Needs Attention (Tap to inspect)</span>
-              <div class="focus-missed-chips" id="homeFocusMissedChips"></div>
+                <div class="quick-pill-bar">
+                  <button type="button" class="quick-pill-btn primary" id="homeQuickWorkoutBtn">
+                    <strong>+ Workout</strong>
+                    <small>Sets / Time</small>
+                  </button>
+                  <button type="button" class="quick-pill-btn" id="homeQuickMealBtn">
+                    <strong>+ Meal</strong>
+                    <small>IFCT Food</small>
+                  </button>
+                  <button type="button" class="quick-pill-btn water" id="homeQuickWaterBtn" data-quick-water="250">
+                    <strong>+250 ml</strong>
+                    <small id="homeWaterQuickSub">Add Jal</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bento-card home-focus-card" id="homeShareeraFocusCard">
+                <div class="bento-card-head" style="margin-bottom:12px;">
+                  <div>
+                    <span class="kicker-quiet">7-Day Volume</span>
+                    <h2 class="bento-title" data-i18n="homeFocusTitle">Shareera Focus</h2>
+                  </div>
+                  <span class="streak-pill" id="homeFocusTrainedBadge">0 / 14</span>
+                </div>
+
+                <div class="focus-bars-list" id="homeFocusBars"></div>
+
+                <div class="focus-missed-wrap" id="homeFocusMissedWrap">
+                  <span class="focus-sub-label">Needs Attention (Tap to inspect)</span>
+                  <div class="focus-missed-chips" id="homeFocusMissedChips"></div>
+                </div>
+
+                <div class="focus-card-foot">
+                  <button type="button" class="text-action-btn" id="homeOpenGraphsLink">Open Sadhana &amp; Bala Graphs ›</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <!-- ==================== VIEW 1: VYAYAM (2-COLUMN WORKSPACE + PERSONAL RECORDS) ==================== -->
+      <main id="vyayamView" class="realm-view" hidden>
+        <section class="dash-section vyayam-desktop-grid app-canvas">
+          <div class="vyayam-col-left">
+            <div class="today-card vyayam-status-card">
+              <div class="today-card-head">
+                <div>
+                  <span class="angle-badge">Vyayam • Training</span>
+                  <h2 class="card-display-title" data-i18n="vyTitle">Today's Training</h2>
+                </div>
+                <span class="streak-pill" id="vyStreakPill">0d Streak</span>
+              </div>
+
+              <div class="log-kpi-strip" id="vyTodayKpis"></div>
+
+              <div class="dash-hydration-strip" id="vyHydrationStrip">
+                <div class="dash-hydro-info">
+                  <span>Jal</span>
+                  <strong id="vyWaterText">0 / 3000 ml</strong>
+                </div>
+                <div class="dash-hydro-track"><i id="vyWaterFill" style="width:0%"></i></div>
+                <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
+              </div>
+
+              <div class="today-actions">
+                <button type="button" class="btn btn-primary" id="openQuickLogBtn">+ Log Set</button>
+                <button type="button" class="btn btn-haldi" id="openWorkoutBuilderBtn">My Workouts</button>
+                <button type="button" class="btn btn-ghost" id="openExercisePickerBtn">AI Posture</button>
+              </div>
             </div>
 
-            <div class="focus-card-foot">
-              <button type="button" class="text-action-btn" id="homeOpenGraphsLink">Open Sadhana &amp; Bala Graphs ›</button>
+            <div class="dash-sub-block">
+              <div class="dash-sub-head">
+                <h3>Saved Workouts</h3>
+                <button type="button" class="text-action-btn" id="browseAllExBtn">Exercise Library ›</button>
+              </div>
+              <div class="saved-routines-strip" id="vySavedRoutinesRow"></div>
+            </div>
+
+            <!-- Auto-Calculated Personal Records & Estimated 1RM (populated by workspace-pro.js) -->
+            <div class="today-card vy-pr-card" id="vyPrCard">
+              <div class="dash-sub-head" style="margin-bottom:10px;">
+                <div>
+                  <span class="kicker-quiet">Strength Milestones</span>
+                  <h3 style="margin:0;">Personal Records &amp; Est. 1RM</h3>
+                </div>
+              </div>
+              <div class="vy-pr-list" id="vyPrList"></div>
             </div>
           </div>
-        </aside>
-      </div>
-    </section>
-  </main>
 
-  <!-- ==================== VIEW 1: VYAYAM (2-COLUMN LAPTOP WORKSPACE) ==================== -->
-  <main id="vyayamView" class="realm-view" hidden>
-    <section class="dash-section vyayam-desktop-grid container">
-      <div class="vyayam-col-left">
-        <div class="today-card vyayam-status-card">
-          <div class="today-card-head">
-            <div>
-              <span class="angle-badge">Vyayam • Training</span>
-              <h2 class="card-display-title" data-i18n="vyTitle">Today's Training</h2>
+          <div class="today-card feed-card vyayam-col-right">
+            <div class="dash-sub-head">
+              <h3 id="vyFeedDateLabel">Logged Today</h3>
             </div>
-            <span class="streak-pill" id="vyStreakPill">0d Streak</span>
+            <div id="vyLogList" class="log-entries-list"></div>
           </div>
+        </section>
+      </main>
 
-          <div class="log-kpi-strip" id="vyTodayKpis"></div>
-
-          <div class="dash-hydration-strip" id="vyHydrationStrip">
-            <div class="dash-hydro-info">
-              <span>Jal</span>
-              <strong id="vyWaterText">0 / 3000 ml</strong>
+      <!-- ==================== VIEW 2: AHAR (2-COLUMN WORKSPACE + 2x2 MEALS) ==================== -->
+      <main id="aharView" class="realm-view" hidden>
+        <section class="dash-section ahar-desktop-grid app-canvas">
+          <div class="today-card ahar-status-card">
+            <div class="today-card-head">
+              <div>
+                <span class="angle-badge">Ahar • Nourishment</span>
+                <h2 class="card-display-title" data-i18n="ahTitle">Today's Nutrition</h2>
+              </div>
+              <span class="streak-pill" id="ahRemainingPill">0 kcal left</span>
             </div>
-            <div class="dash-hydro-track"><i id="vyWaterFill" style="width:0%"></i></div>
-            <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
+
+            <div class="ahar-progress-panel" id="ahProgressPanel"></div>
+            <div class="macro-mini-strip" id="ahMacroPills"></div>
+
+            <div class="dash-hydration-strip" style="margin-top:12px;">
+              <div class="dash-hydro-info">
+                <span>Jal</span>
+                <strong id="ahWaterText">0 / 3000 ml</strong>
+              </div>
+              <div class="dash-hydro-track"><i id="ahWaterFill" style="width:0%"></i></div>
+              <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
+            </div>
+
+            <div class="today-actions">
+              <button type="button" class="btn btn-primary" id="openFoodExplorerBtn">+ Log Food</button>
+              <button type="button" class="btn btn-ghost" id="openMealBuilderBtn">Meal Builder</button>
+              <button type="button" class="btn btn-haldi mobile-scanner-btn" id="openFoodScannerBtn">Scan Plate AI</button>
+            </div>
           </div>
 
-          <div class="today-actions">
-            <button type="button" class="btn btn-primary" id="openQuickLogBtn">+ Log Set</button>
-            <button type="button" class="btn btn-haldi" id="openWorkoutBuilderBtn">My Workouts</button>
-            <button type="button" class="btn btn-ghost" id="openExercisePickerBtn">AI Posture</button>
+          <div class="today-card feed-card ahar-feed-col">
+            <div class="dash-sub-head">
+              <h3 id="ahFeedDateLabel">Today's Meals</h3>
+              <button type="button" class="text-action-btn" id="openSavedDishesBtn">Saved Dishes ›</button>
+            </div>
+            <div id="ahMealSlotsList" class="meal-slots-board"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ==================== CLEAN SITE FOOTER ==================== -->
+      <footer class="site-footer" role="contentinfo">
+        <div class="app-canvas site-footer-inner">
+          <div class="footer-brand-col">
+            <div class="footer-brand-row">
+              <img src="./logo.svg" alt="Swasthya" class="footer-logo" />
+              <strong>Swasthya</strong>
+              <span class="footer-sanskrit">स्वास्थ्य</span>
+            </div>
+            <p class="footer-tagline">Empirical Indian training, Akhada conditioning &amp; IFCT nutrition tracker.</p>
+          </div>
+
+          <nav class="footer-links" aria-label="Footer Links">
+            <button type="button" class="footer-link-btn" id="footerAboutBtn" data-i18n="footerAbout">About</button>
+            <button type="button" class="footer-link-btn" id="footerPrivacyBtn" data-i18n="footerPrivacy">Privacy &amp; Data</button>
+            <button type="button" class="footer-link-btn" id="footerHealthBtn" data-i18n="footerHealth">Health Sync</button>
+            <button type="button" class="footer-link-btn" id="footerProfileBtn" data-i18n="footerProfile">Profile</button>
+          </nav>
+
+          <div class="footer-lang-col">
+            <label class="footer-lang-wrap" for="footerLangSelect">
+              <span data-i18n="footerLangLabel">Language</span>
+              <select id="footerLangSelect" aria-label="Select Language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              </select>
+            </label>
+            <span class="footer-copy">Local-first • IFCT 2017</span>
           </div>
         </div>
-
-        <div class="dash-sub-block">
-          <div class="dash-sub-head">
-            <h3>Saved Workouts</h3>
-            <button type="button" class="text-action-btn" id="browseAllExBtn">Exercise Library ›</button>
-          </div>
-          <div class="saved-routines-strip" id="vySavedRoutinesRow"></div>
-        </div>
-      </div>
-
-      <div class="today-card feed-card vyayam-col-right">
-        <div class="dash-sub-head">
-          <h3 id="vyFeedDateLabel">Logged Today</h3>
-        </div>
-        <div id="vyLogList" class="log-entries-list"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== VIEW 2: AHAR (2-COLUMN LAPTOP WORKSPACE + 2x2 MEALS) ==================== -->
-  <main id="aharView" class="realm-view" hidden>
-    <section class="dash-section ahar-desktop-grid container">
-      <div class="today-card ahar-status-card">
-        <div class="today-card-head">
-          <div>
-            <span class="angle-badge">Ahar • Nourishment</span>
-            <h2 class="card-display-title" data-i18n="ahTitle">Today's Nutrition</h2>
-          </div>
-          <span class="streak-pill" id="ahRemainingPill">0 kcal left</span>
-        </div>
-
-        <div class="ahar-progress-panel" id="ahProgressPanel"></div>
-        <div class="macro-mini-strip" id="ahMacroPills"></div>
-
-        <div class="dash-hydration-strip" style="margin-top:12px;">
-          <div class="dash-hydro-info">
-            <span>Jal</span>
-            <strong id="ahWaterText">0 / 3000 ml</strong>
-          </div>
-          <div class="dash-hydro-track"><i id="ahWaterFill" style="width:0%"></i></div>
-          <button type="button" class="btn btn-ghost btn-sm dash-hydro-btn" data-quick-water="250">+250 ml</button>
-        </div>
-
-        <div class="today-actions">
-          <button type="button" class="btn btn-primary" id="openFoodExplorerBtn">+ Log Food</button>
-          <button type="button" class="btn btn-ghost" id="openMealBuilderBtn">Meal Builder</button>
-          <button type="button" class="btn btn-haldi mobile-scanner-btn" id="openFoodScannerBtn">Scan Plate AI</button>
-        </div>
-      </div>
-
-      <div class="today-card feed-card ahar-feed-col">
-        <div class="dash-sub-head">
-          <h3 id="ahFeedDateLabel">Today's Meals</h3>
-          <button type="button" class="text-action-btn" id="openSavedDishesBtn">Saved Dishes ›</button>
-        </div>
-        <div id="ahMealSlotsList" class="meal-slots-board"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== STANDARD SITE FOOTER (ABOUT, PRIVACY, HEALTH SYNC, LANGUAGE) ==================== -->
-  <footer class="site-footer" role="contentinfo">
-    <div class="container site-footer-inner">
-      <div class="footer-brand-col">
-        <div class="footer-brand-row">
-          <img src="./logo.svg" alt="Swasthya" class="footer-logo" />
-          <strong>Swasthya</strong>
-          <span class="footer-sanskrit">स्वास्थ्य</span>
-        </div>
-        <p class="footer-tagline">Empirical Indian training, Akhada conditioning &amp; IFCT nutrition tracker.</p>
-      </div>
-
-      <nav class="footer-links" aria-label="Footer Links">
-        <button type="button" class="footer-link-btn" id="footerAboutBtn" data-i18n="footerAbout">About</button>
-        <button type="button" class="footer-link-btn" id="footerPrivacyBtn" data-i18n="footerPrivacy">Privacy &amp; Data</button>
-        <button type="button" class="footer-link-btn" id="footerHealthBtn" data-i18n="footerHealth">Health Sync</button>
-        <button type="button" class="footer-link-btn" id="footerProfileBtn" data-i18n="footerProfile">Profile</button>
-      </nav>
-
-      <div class="footer-lang-col">
-        <label class="footer-lang-wrap" for="footerLangSelect">
-          <span data-i18n="footerLangLabel">Language</span>
-          <select id="footerLangSelect" aria-label="Select Language">
-            <option value="en">English</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-            <option value="kn">ಕನ್ನಡ (Kannada)</option>
-          </select>
-        </label>
-        <span class="footer-copy">Local-first • IFCT 2017</span>
-      </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <!-- ==================== FOCUS SHEET 1: CLEAN EXERCISE PICKER ==================== -->
   <div class="sheet-backdrop" id="exercisePickerSheet" aria-hidden="true">
@@ -1400,5 +1457,6 @@
   <script type="module" src="./js/physique-3d.js"></script>
   <script type="module" src="./js/ux-motion.js"></script>
   <script type="module" src="./js/health-sync.js"></script>
+  <script type="module" src="./js/workspace-pro.js"></script>
 </body>
 </html>
