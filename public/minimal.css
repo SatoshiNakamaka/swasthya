@@ -1,12 +1,12 @@
 /* ==========================================================================
-   SWASTHYA — ARCHITECTURAL KHADI & BASALT WORKSPACE (v7 • Complete UX Overhaul)
-   Left App Rail • Single Utility Header • 4-Card Bento Cockpit • Pro Gym Tools
+   SWASTHYA — MINIMAL SYMMETRIC KHADI & BASALT SYSTEM (v8)
+   Decluttered 5-Item Rail • Balanced 2+2 Bento Home • Hindu Panchang Calendar
    ========================================================================== */
 
 :root {
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Light Mode: Warm Khadi Parchment with Clean Depth & High Contrast */
+  /* Light Mode: Warm Khadi Parchment with High Contrast */
   --bg: #f4efe6;
   --rail-bg: #ede6da;
   --surface: rgba(255, 255, 255, 0.94);
@@ -32,13 +32,15 @@
   --blue: #0369a1;
   --blue-soft: rgba(3, 105, 161, 0.12);
   --red: #dc2626;
-  --red-soft: rgba(220, 38, 38, 0.12);
+  --red-soft: rgba(220, 38, 38, 0.11);
+  --moon-gold: #a16207;
+  --moon-gold-soft: rgba(202, 138, 4, 0.14);
 
   --shadow-xs: 0 1px 2px rgba(23, 19, 16, 0.04);
   --shadow-sm: 0 2px 8px rgba(23, 19, 16, 0.055);
   --shadow-md: 0 14px 36px rgba(23, 19, 16, 0.11);
   --radius-card: 20px;
-  --rail-w: 222px;
+  --rail-w: 214px;
 }
 
 html[data-theme="dark"] {
@@ -68,6 +70,8 @@ html[data-theme="dark"] {
   --blue-soft: rgba(56, 189, 248, 0.14);
   --red: #ef4444;
   --red-soft: rgba(239, 68, 68, 0.16);
+  --moon-gold: #facc15;
+  --moon-gold-soft: rgba(250, 204, 21, 0.14);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
   --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.34);
@@ -125,14 +129,14 @@ button, input, select, textarea, table, th, td, label, small,
 :focus-visible { outline: 2px solid var(--mitti); outline-offset: 2px; }
 
 .akhada-bg {
-  background: radial-gradient(circle at 60% 0%, rgba(194, 65, 12, 0.06), transparent 56%) !important;
+  background: radial-gradient(circle at 58% 0%, rgba(194, 65, 12, 0.06), transparent 56%) !important;
 }
 html[data-theme="dark"] .akhada-bg {
-  background: radial-gradient(circle at 60% 0%, rgba(239, 98, 40, 0.075), transparent 56%) !important;
+  background: radial-gradient(circle at 58% 0%, rgba(239, 98, 40, 0.075), transparent 56%) !important;
 }
 .bg-grain { opacity: 0.025 !important; }
 
-/* ==================== DESKTOP APP SHELL (FIXED LEFT RAIL + WORKSPACE) ==================== */
+/* ==================== SLIM 5-ITEM LEFT RAIL SHELL ==================== */
 .app-shell {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
@@ -147,8 +151,8 @@ html[data-theme="dark"] .akhada-bg {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 16px 14px;
+  gap: 20px;
+  padding: 18px 14px;
   background: var(--rail-bg);
   border-right: 1px solid var(--border);
   overflow-y: auto;
@@ -156,7 +160,7 @@ html[data-theme="dark"] .akhada-bg {
 }
 
 .rail-top {
-  padding: 2px 4px 8px;
+  padding: 2px 4px 12px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -208,7 +212,6 @@ html[data-theme="dark"] .akhada-bg {
   color: var(--muted);
 }
 
-/* Override legacy horizontal .realm-switch inside the left rail */
 .app-rail .realm-switch.realm-switch-3 {
   display: flex !important;
   flex-direction: column !important;
@@ -242,7 +245,7 @@ html[data-theme="dark"] .akhada-bg {
   border: 1px solid transparent !important;
   background: transparent !important;
   color: var(--muted) !important;
-  font-size: 0.84rem !important;
+  font-size: 0.85rem !important;
   font-weight: 700 !important;
   text-align: left;
   cursor: pointer;
@@ -254,7 +257,7 @@ html[data-theme="dark"] .akhada-bg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  opacity: 0.85;
+  opacity: 0.86;
 }
 
 .rail-nav-item:hover,
@@ -335,7 +338,6 @@ html[data-theme="dark"] .akhada-bg {
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
-
 .rail-auth-btn:hover { border-color: var(--mitti); color: var(--mitti); }
 
 .theme-switch.rail-theme-switch {
@@ -348,14 +350,9 @@ html[data-theme="dark"] .akhada-bg {
   border: 1px solid var(--border) !important;
   box-shadow: none !important;
 }
+.theme-switch.rail-theme-switch .theme-btn { width: 100%; height: 28px; border-radius: 8px; }
 
-.theme-switch.rail-theme-switch .theme-btn {
-  width: 100%;
-  height: 28px;
-  border-radius: 8px;
-}
-
-/* ==================== MAIN WORKSPACE COLUMN & SINGLE UTILITY BAR ==================== */
+/* ==================== MAIN WORKSPACE & SYMMETRIC TOPBAR ==================== */
 .app-main-col {
   min-width: 0;
   display: flex;
@@ -371,38 +368,32 @@ html[data-theme="dark"] .akhada-bg {
   max-width: none !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
+  background: color-mix(in srgb, var(--bg) 90%, transparent) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
 }
 
+/* Balanced 3-slot grid: Greeting (left) • Date Stepper (exact center) • Day Summary (right) */
 .app-topbar-inner {
   width: 100%;
   max-width: 1460px;
   margin: 0 auto;
   min-height: 58px;
   padding: 10px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.topbar-left-group {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 14px;
-  flex-wrap: wrap;
-  min-width: 0;
 }
 
 .today-greeting {
+  justify-self: start;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
   font-family: var(--font-ui) !important;
-  font-size: 1.06rem !important;
+  font-size: 1.05rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.025em !important;
   margin: 0 !important;
@@ -420,12 +411,10 @@ html[data-theme="dark"] .akhada-bg {
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-
 .greeting-name-btn:hover {
   background: var(--mitti-soft);
   border-color: color-mix(in srgb, var(--mitti) 32%, transparent);
 }
-
 .greeting-name-btn .accent-text {
   text-decoration: underline;
   text-decoration-style: dotted;
@@ -435,7 +424,13 @@ html[data-theme="dark"] .akhada-bg {
 
 .accent-text { color: var(--mitti) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
 
-/* Unified < Date > Stepper Pill */
+.topbar-center-group {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .date-stepper-pill {
   display: inline-flex;
   align-items: center;
@@ -462,61 +457,49 @@ html[data-theme="dark"] .akhada-bg {
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
-
 .date-step-arrow:hover { background: var(--surface-soft); color: var(--ink); }
 
 .date-toggle-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
+  padding: 3px 10px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
-
 .date-toggle-pill:hover { color: var(--mitti); }
 .date-toggle-pill .today-date-sub { margin: 0 !important; font-size: inherit !important; color: inherit !important; }
 .date-caret { font-size: 0.7rem; color: var(--muted); transition: transform 0.2s ease; }
 .date-toggle-pill[aria-expanded="true"] .date-caret { transform: rotate(180deg); }
 
-/* Command Palette Search Trigger (Ctrl+K) */
-.topbar-right-group { display: flex; align-items: center; gap: 10px; }
-
-.cmd-trigger-btn {
+.topbar-right-group {
+  justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 36px;
-  padding: 0 10px 0 13px;
+  gap: 8px;
+}
+
+.topbar-summary-btn {
+  height: 34px;
+  padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface-solid);
-  color: var(--muted);
-  font-size: 0.79rem;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
   cursor: pointer;
   box-shadow: var(--shadow-xs);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
-
-.cmd-trigger-btn:hover { border-color: var(--mitti); color: var(--ink); }
-.cmd-trigger-btn svg { width: 15px; height: 15px; color: var(--muted); }
-.cmd-trigger-btn kbd {
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 0.67rem;
-  font-weight: 800;
-}
+.topbar-summary-btn:hover { border-color: var(--mitti); color: var(--mitti); }
 
 .week-strip-wrap {
   width: 100%;
@@ -533,12 +516,11 @@ html[data-theme="dark"] .akhada-bg {
   box-shadow: var(--shadow-sm) !important;
 }
 
-/* Main Workspace Canvas */
 .app-canvas {
   width: 100%;
   max-width: 1460px;
   margin: 0 auto;
-  padding: 18px 28px 28px;
+  padding: 20px 28px 28px;
 }
 
 .realm-view {
@@ -550,12 +532,12 @@ html[data-theme="dark"] .akhada-bg {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== HOME: CALM 4-CARD BENTO + SEAMLESS 3D HERO ==================== */
+/* ==================== HOME: SYMMETRIC 2+2 BENTO + FRAMELESS 3D HERO ==================== */
 .home-grid.home-cockpit {
   display: grid;
-  grid-template-columns: minmax(290px, 340px) minmax(320px, 1fr) minmax(290px, 340px);
-  gap: clamp(16px, 2vw, 28px);
-  align-items: start;
+  grid-template-columns: minmax(300px, 344px) minmax(320px, 1fr) minmax(300px, 344px);
+  gap: clamp(18px, 2vw, 28px);
+  align-items: stretch;
 }
 
 @media (min-width: 1540px) {
@@ -569,8 +551,11 @@ html[data-theme="dark"] .akhada-bg {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  justify-content: flex-start;
 }
+
+/* Balanced top & bottom bento card rhythm across both side rails */
+.home-rail > .bento-card:first-child { flex: 0 0 auto; }
+.home-rail > .bento-card:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
 
 .bento-card {
   padding: 18px 20px;
@@ -602,7 +587,26 @@ html[data-theme="dark"] .akhada-bg {
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: flex-end;
+  align-items: center;
 }
+.bento-foot-split { justify-content: space-between; }
+
+.weight-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.73rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.weight-pill-btn:hover { border-color: var(--mitti); color: var(--mitti); }
+.weight-pill-btn span { color: var(--muted); font-weight: 600; }
+.weight-pill-btn strong { font-weight: 800; }
 
 .kicker-quiet,
 .angle-badge {
@@ -619,7 +623,7 @@ html[data-theme="dark"] .akhada-bg {
   text-transform: uppercase !important;
 }
 
-/* Unified Daily Fuel Card (Rings + Pulse + Steps/Weight) */
+/* Left Rail: Daily Balance Rings + Metrics */
 .home-rings-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ring-metric { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ring-wrap { position: relative; width: 76px; height: 76px; margin-bottom: 5px; }
@@ -645,76 +649,22 @@ html[data-theme="dark"] .akhada-bg {
   background: var(--bg);
   border: 1px solid var(--border);
 }
-
 .pulse-item { flex: 1; text-align: center; }
 .pulse-item strong { display: block; font-size: 1.04rem; font-weight: 800; color: var(--ink); }
 .pulse-item span { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
 .pulse-divider { width: 1px; height: 22px; background: var(--border); }
 
-.fuel-bio-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.bio-chip-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.bio-chip-btn:hover { border-color: var(--mitti); background: var(--surface-solid); }
-.bio-chip-btn span { color: var(--muted); font-weight: 600; }
-.bio-chip-btn strong { color: var(--ink); font-weight: 800; }
-
-/* 7-Day Sadhana Weekly Rhythm Card */
+/* Left Rail: 7-Day Sadhana Weekly Rhythm */
 .sadhana-dots-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.sadhana-day-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 2px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+.sadhana-day-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; color: var(--muted); }
 .sadhana-day-cell.is-today { border-color: var(--mitti); color: var(--ink); }
 .sadhana-day-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-soft); border: 1px solid var(--border-strong); }
 .sadhana-day-cell.has-vy .sadhana-day-dot { background: var(--mitti); border-color: var(--mitti); }
 .sadhana-day-cell.has-ah .sadhana-day-dot { background: var(--haldi); border-color: var(--haldi); }
 .sadhana-day-cell.has-both .sadhana-day-dot { background: var(--green); border-color: var(--green); }
-.sadhana-card-foot { margin-top: 9px; font-size: 0.73rem; }
+.sadhana-card-foot { margin-top: auto; padding-top: 12px; font-size: 0.74rem; }
 
-/* Right Rail Card 1: Actionable Daily Coach Signal + Compact 3-Button Quick Bar */
-.coach-signal-box {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--mitti);
-  margin-bottom: 12px;
-}
-
-.coach-signal-tag {
-  display: inline-block;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--mitti);
-  margin-bottom: 4px;
-}
-
-.coach-signal-text {
-  margin: 0;
-  font-size: 0.81rem;
-  line-height: 1.48;
-  font-weight: 600;
-  color: var(--ink);
-}
-
+/* Right Rail: Compact Quick Bar + Today's Panchang Strip */
 .quick-pill-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -727,7 +677,7 @@ html[data-theme="dark"] .akhada-bg {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 11px 6px;
+  padding: 12px 6px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -736,24 +686,53 @@ html[data-theme="dark"] .akhada-bg {
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
-
 .quick-pill-btn:hover { transform: translateY(-1px); border-color: var(--mitti); background: var(--surface-solid); }
 .quick-pill-btn strong { font-size: 0.8rem; font-weight: 800; color: var(--ink); }
 .quick-pill-btn small { font-size: 0.67rem; font-weight: 600; color: var(--muted); }
-
-.quick-pill-btn.primary {
-  background: var(--mitti);
-  border-color: var(--mitti);
-  color: #ffffff;
-}
+.quick-pill-btn.primary { background: var(--mitti); border-color: var(--mitti); color: #ffffff; }
 .quick-pill-btn.primary:hover { background: var(--mitti-deep); border-color: var(--mitti-deep); }
 .quick-pill-btn.primary strong { color: #ffffff; }
-.quick-pill-btn.primary small { color: rgba(255, 255, 255, 0.85); }
-
+.quick-pill-btn.primary small { color: rgba(255, 255, 255, 0.86); }
 .quick-pill-btn.water:hover { border-color: var(--blue); }
 .quick-pill-btn.water strong { color: var(--blue); }
 
-/* Right Rail Card 2: 7-Day Shareera Muscle Focus */
+.home-panchang-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--haldi);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.home-panchang-strip:hover { background: var(--surface-solid); border-color: var(--mitti); }
+.home-panchang-strip.is-shubh { border-left-color: var(--green); }
+.home-panchang-strip.is-caution { border-left-color: var(--red); }
+.hp-left { min-width: 0; }
+.hp-kicker {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--haldi-ink);
+  margin-bottom: 2px;
+}
+.home-panchang-strip.is-shubh .hp-kicker { color: var(--green-ink); }
+.home-panchang-strip.is-caution .hp-kicker { color: var(--red); }
+.hp-left strong { display: block; font-size: 0.84rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-left small { display: block; font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-arrow { font-size: 1.2rem; color: var(--muted); font-weight: 700; flex-shrink: 0; }
+
+/* Right Rail: 7-Day Shareera Focus */
 .focus-bars-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px; }
 .focus-bar-row { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
 .focus-bar-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; }
@@ -768,14 +747,14 @@ html[data-theme="dark"] .akhada-bg {
 .focus-missed-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .focus-missed-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
 .focus-missed-chip:hover { border-color: var(--mitti); color: var(--mitti); }
-.focus-card-foot { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+.focus-card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
 
 /* ==================== SEAMLESS CENTERPIECE 3D STAGE ==================== */
 .physique-stage-card.physique-stage-seamless {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: clamp(510px, calc(100dvh - 148px), 690px);
+  min-height: clamp(500px, calc(100dvh - 156px), 680px);
   padding: 0 6px 4px;
   border-radius: 0;
   background: transparent !important;
@@ -968,7 +947,7 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .hm-dot.optimal   { background: var(--mitti); }
 .hm-summary { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-/* ==================== VYAYAM & AHAR 2-COLUMN WORKSPACES + PR BOARD ==================== */
+/* ==================== VYAYAM & AHAR 2-COLUMN WORKSPACES ==================== */
 .vyayam-desktop-grid { display: grid; grid-template-columns: minmax(340px, 0.84fr) minmax(0, 1.16fr); gap: 22px; align-items: start; }
 .vyayam-col-left { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 74px; }
 .vyayam-col-right { min-height: 460px; }
@@ -990,32 +969,6 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .streak-pill { background: var(--surface-soft) !important; border: 1px solid var(--border) !important; color: var(--ink) !important; font-weight: 700 !important; font-size: 0.72rem !important; padding: 4px 10px !important; white-space: nowrap; border-radius: 999px; }
 .dash-hydration-strip { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 14px !important; }
 
-/* Personal Records & Estimated 1RM Card (Vyayam) */
-.vy-pr-list { display: flex; flex-direction: column; gap: 8px; }
-.vy-pr-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
-.vy-pr-left strong { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink); }
-.vy-pr-left small { display: block; font-size: 0.71rem; color: var(--muted); }
-.vy-pr-right { text-align: right; flex-shrink: 0; }
-.vy-pr-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--haldi-soft);
-  color: var(--haldi-ink);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-.vy-pr-right small { display: block; font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
-
 /* Buttons */
 .btn { border-radius: 12px !important; font-weight: 700 !important; box-shadow: none !important; min-height: 38px; }
 .btn-primary { background: var(--mitti) !important; color: #ffffff !important; border: 1px solid var(--mitti) !important; }
@@ -1025,148 +978,273 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .btn-ghost { background: transparent !important; color: var(--ink) !important; border: 1px solid var(--border-strong) !important; }
 .btn-ghost:hover { background: var(--surface-soft) !important; }
 
-@media (hover: hover) and (pointer: fine) {
-  .mobile-scanner-btn { display: none !important; }
+/* ==================== HINDU PANCHANG & MONTH CALENDAR ==================== */
+.focus-sheet.sheet-calendar {
+  width: min(1040px, 94vw) !important;
 }
 
-/* ==================== COMMAND PALETTE (Ctrl+K), REST TIMER DOCK & WEIGH-IN ==================== */
-.cmd-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9500;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 12vh 16px 24px;
-  background: rgba(12, 11, 10, 0.45);
-  backdrop-filter: blur(8px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.18s ease, visibility 0.18s ease;
+.panchang-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+  gap: 20px;
+  align-items: start;
 }
-.cmd-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
-.cmd-modal {
-  width: min(560px, 100%);
-  border-radius: 20px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-  transform: translateY(-8px) scale(0.985);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cmd-backdrop.open .cmd-modal { transform: translateY(0) scale(1); }
-
-.cmd-search-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--border);
-}
-.cmd-search-row svg { width: 18px; height: 18px; color: var(--mitti); flex-shrink: 0; }
-.cmd-input {
-  flex: 1;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.94rem;
-  font-weight: 600;
-}
-.cmd-list { max-height: 360px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
-.cmd-item {
+.panchang-cal-side .cal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 0;
-  background: transparent;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.panchang-cal-side .cal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
   color: var(--ink);
+}
+.cal-nav-btns { display: inline-flex; align-items: center; gap: 6px; }
+
+.cal-stats-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.cal-stats-bar strong { color: var(--ink); font-weight: 800; }
+
+.cal-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-spacer { display: block; min-height: 60px; }
+
+.cal-day.panchang-day {
+  position: relative;
+  min-height: 64px;
+  padding: 6px 5px 5px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2px;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  transition: border-color 0.14s ease, transform 0.14s ease, background-color 0.14s ease;
 }
-.cmd-item:hover,
-.cmd-item.is-active { background: var(--surface-soft); }
-.cmd-item strong { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
-.cmd-item small { display: block; font-size: 0.72rem; color: var(--muted); }
-.cmd-kbd { padding: 2px 7px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-size: 0.68rem; font-weight: 800; color: var(--muted); }
-
-/* Floating Rest Timer Dock */
-.rest-dock {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 9300;
-  width: 286px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px) scale(0.96);
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+.cal-day.panchang-day:hover {
+  border-color: var(--mitti);
+  transform: translateY(-1px);
 }
-.rest-dock.is-open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
-.rest-dock.is-done { border-color: var(--green); }
-
-.rest-dock-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.rest-dock-head span { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mitti); }
-.rest-dock-close { border: 0; background: var(--surface-soft); color: var(--ink); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.74rem; }
-
-.rest-dock-time {
-  font-size: 2.3rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  text-align: center;
-  color: var(--ink);
-  line-height: 1.05;
-  margin: 4px 0 10px;
+.cal-day.panchang-day.is-today {
+  border-width: 1.5px;
+  border-color: var(--mitti);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mitti) 35%, transparent);
 }
-.rest-dock.is-done .rest-dock-time { color: var(--green); }
+.cal-day.panchang-day.is-selected {
+  background: var(--mitti-soft) !important;
+  border-color: var(--mitti) !important;
+}
+.cal-day.panchang-day.is-dimmed { opacity: 0.28; }
 
-.rest-dock-track { height: 5px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-bottom: 12px; }
-.rest-dock-track i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--mitti), var(--haldi)); transition: width 0.25s linear; }
+.cal-day.panchang-day.is-shubh {
+  background: color-mix(in srgb, var(--green) 5.5%, var(--surface-solid));
+  border-color: color-mix(in srgb, var(--green) 26%, var(--border));
+}
+.cal-day.panchang-day.is-caution {
+  background: color-mix(in srgb, var(--red) 5.5%, var(--surface-solid));
+  border-color: color-mix(in srgb, var(--red) 24%, var(--border));
+}
+.cal-day.panchang-day.is-purnima {
+  background: var(--moon-gold-soft);
+  border-color: color-mix(in srgb, var(--moon-gold) 45%, transparent);
+}
+.cal-day.panchang-day.is-amavasya {
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface-solid));
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+}
 
-.rest-dock-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.rest-preset-btn { padding: 5px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-.rest-preset-btn:hover, .rest-preset-btn.active { border-color: var(--mitti); color: var(--mitti); }
-
-.rest-dock-controls { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
-.rest-ctrl-btn { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--ink); font-size: 0.75rem; font-weight: 800; cursor: pointer; }
-.rest-ctrl-btn.primary { background: var(--mitti); border-color: var(--mitti); color: #ffffff; }
-
-.rest-mini-fab {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 9290;
-  display: inline-flex;
+.cal-day-top {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--mitti);
-  background: var(--surface-solid);
-  color: var(--ink);
-  font-size: 0.82rem;
-  font-weight: 800;
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
+  justify-content: space-between;
+  width: 100%;
+  gap: 2px;
 }
-.rest-mini-fab[hidden] { display: none !important; }
-.rest-mini-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mitti); }
+.cal-num { font-size: 0.84rem; font-weight: 800; line-height: 1; color: var(--ink); }
+.cal-moon-badge { font-size: 0.72rem; line-height: 1; }
+.cal-tithi-mini {
+  font-size: 0.61rem;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.15;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-day.is-purnima .cal-tithi-mini { color: var(--moon-gold); font-weight: 800; }
+.cal-day.is-amavasya .cal-tithi-mini { color: var(--ink); font-weight: 800; }
 
-/* Quick Weigh-In Modal */
+.cal-day-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 8px;
+}
+.cal-dots { display: inline-flex; align-items: center; gap: 3px; }
+.cal-dots i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dot-vy { background: var(--mitti); }
+.dot-ah { background: var(--haldi); }
+.dot-both { background: var(--green); }
+.dot-shubh { background: var(--green); }
+.dot-caution { background: var(--red); }
+.dot-none { background: var(--border-strong); }
+
+.cal-rate-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cal-rate-pip.shubh { background: var(--green); }
+.cal-rate-pip.caution { background: var(--red); }
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Right-Side Panchang Day Inspector Panel */
+.panchang-inspector {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pi-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pi-date-title { margin: 0; font-size: 1.04rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.pi-vara-sub { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+.pi-rating-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.pi-rating-pill.shubh { background: var(--green-soft); color: var(--green-ink); }
+.pi-rating-pill.caution { background: var(--red-soft); color: var(--red); }
+
+.pi-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.pi-meta-box {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+}
+.pi-meta-box span { display: block; font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.pi-meta-box strong { display: block; margin-top: 2px; font-size: 0.84rem; font-weight: 800; color: var(--ink); }
+
+.pi-tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pi-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--haldi-soft);
+  color: var(--haldi-ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.pi-reason {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pi-guide-box {
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+}
+.pi-guide-box h4 {
+  margin: 0 0 4px;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mitti);
+}
+.pi-guide-box p { margin: 0; font-size: 0.78rem; line-height: 1.48; color: var(--muted); }
+
+.pi-actions {
+  display: flex;
+  gap: 8px;
+}
+.pi-actions .btn { flex: 1; font-size: 0.8rem; }
+
+/* ==================== QUICK WEIGH-IN MODAL ==================== */
 .weigh-backdrop {
   position: fixed;
   inset: 0;
@@ -1190,7 +1268,7 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .weigh-input-row input { flex: 1; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 1rem; font-weight: 800; }
 .weigh-delta-hint { margin: 0; font-size: 0.76rem; color: var(--muted); }
 
-/* ==================== STRENGTH vs DURATION, SET TYPES & LIVE e1RM (logs.js) ==================== */
+/* ==================== STRENGTH vs DURATION, SET TYPES & e1RM (logs.js) ==================== */
 .vy-preset-strip { margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
 .vy-preset-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.69rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
 .vy-preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1203,36 +1281,14 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 
 .vy-strength-field[hidden], .vy-duration-field[hidden] { display: none !important; }
 
-/* Set Type Selector & Live Estimated 1RM */
-.vy-set-meta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
+.vy-set-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
 .vy-set-meta-bar[hidden] { display: none !important; }
 .vy-set-type-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
-.vy-set-type-chip {
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-solid);
-  color: var(--muted);
-  font-size: 0.71rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+.vy-set-type-chip { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--muted); font-size: 0.71rem; font-weight: 700; cursor: pointer; }
 .vy-set-type-chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .vy-set-type-chip[data-set-type="Failure"].active { background: var(--red); border-color: var(--red); color: #ffffff; }
 .vy-set-type-chip[data-set-type="Warmup"].active  { background: var(--blue); border-color: var(--blue); color: #ffffff; }
 .vy-set-type-chip[data-set-type="Drop"].active    { background: var(--haldi); border-color: var(--haldi); color: #ffffff; }
-
 .vy-e1rm-preview { font-size: 0.73rem; font-weight: 800; color: var(--mitti); }
 
 .vy-dp-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 9px 11px; border-radius: 12px; background: var(--haldi-soft); border: 1px solid color-mix(in srgb, var(--haldi) 35%, transparent); font-size: 0.76rem; color: var(--ink); }
@@ -1257,7 +1313,6 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 /* ==================== CUSTOM MEALS, THALIS & CLICK-TO-RENAME ==================== */
 .editable-name { cursor: text; border-bottom: 1px dashed var(--border-strong); transition: color 0.15s ease, border-color 0.15s ease; }
 .editable-name:hover { color: var(--mitti) !important; border-bottom-color: var(--mitti); }
-
 .inline-rename-input { width: min(240px, 100%); padding: 2px 7px; border-radius: 7px; border: 1.5px solid var(--mitti); background: var(--surface-solid); color: var(--ink); font: inherit; font-weight: 700; }
 
 .ah-thali-bar { margin-bottom: 14px; padding: 12px 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
@@ -1313,7 +1368,7 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .cm-error-msg { color: var(--red); font-size: 0.78rem; font-weight: 700; margin: 8px 0 0; }
 .cm-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 
-/* ==================== PROFILE MODAL, HEALTH SYNC HUB & SITE FOOTER ==================== */
+/* ==================== PROFILE MODAL & CLEAN FOOTER ==================== */
 .focus-sheet.sheet-profile { width: min(560px, 94vw); }
 .prof-head-id { display: flex; align-items: center; gap: 12px; }
 .prof-avatar-lg { width: 44px; height: 44px; border-radius: 13px; background: var(--mitti-soft); color: var(--mitti); font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
@@ -1329,32 +1384,6 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .prof-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .prof-actions-row .btn { flex: 1; }
 
-.health-today-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-.health-kpi { padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); text-align: center; }
-.health-kpi span { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
-.health-kpi strong { display: block; margin-top: 3px; font-size: 1.08rem; font-weight: 800; color: var(--ink); }
-.health-providers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.health-provider-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
-.health-prov-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.health-prov-head strong { font-size: 0.88rem; font-weight: 800; color: var(--ink); }
-.health-badge { padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; }
-.badge-import { background: var(--green-soft); color: var(--green-ink); }
-.badge-oauth  { background: var(--haldi-soft); color: var(--haldi-ink); }
-.health-provider-card p { margin: 0; font-size: 0.76rem; line-height: 1.48; }
-.health-file-btn { width: 100%; justify-content: center; cursor: pointer; }
-.health-oauth-row { display: flex; gap: 6px; }
-.health-oauth-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--ink); font-size: 0.78rem; }
-.health-manual-box { padding: 15px 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
-.health-manual-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-.health-manual-head strong { display: block; font-size: 0.88rem; color: var(--ink); }
-.health-manual-head input[type="date"] { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--ink); font-size: 0.8rem; }
-.health-manual-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.health-manual-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.73rem; font-weight: 700; color: var(--ink); }
-.health-manual-grid input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--ink); font-size: 0.84rem; }
-.health-sync-msg { margin: 10px 0 0; font-size: 0.77rem; font-weight: 700; color: var(--green); }
-.health-sync-msg.is-error { color: var(--red); }
-.health-manual-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
-
 .info-modal-body p { margin: 0 0 10px; font-size: 0.85rem; line-height: 1.55; color: var(--ink); }
 .info-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.81rem; line-height: 1.5; color: var(--muted); }
 .info-list strong { color: var(--ink); }
@@ -1366,15 +1395,14 @@ html[data-theme="dark"] .stage-mandala { opacity: 0.07; }
 .footer-brand-row strong { font-size: 0.9rem; font-weight: 800; color: var(--ink); }
 .footer-sanskrit { font-size: 0.72rem; font-weight: 700; color: var(--mitti); }
 .footer-tagline { margin: 3px 0 0; font-size: 0.73rem; color: var(--muted); }
-.footer-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.footer-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .footer-link-btn { padding: 4px 2px; border: 0; background: transparent; color: var(--muted); font-size: 0.79rem; font-weight: 700; cursor: pointer; transition: color 0.15s ease; }
 .footer-link-btn:hover { color: var(--mitti); }
-.footer-lang-col { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.footer-lang-col { display: flex; align-items: center; gap: 12px; }
 .footer-lang-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
 .footer-lang-wrap select { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--ink); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-.footer-copy { font-size: 0.72rem; color: var(--muted); }
 
-/* ==================== BOOT LOADER, AUTH, SHEETS & MUSCLE INSPECTOR ==================== */
+/* ==================== BOOT LOADER, AUTH, ERRORS & MUSCLE INSPECTOR ==================== */
 .boot-loader {
   position: fixed;
   inset: 0;
@@ -1486,14 +1514,14 @@ html[data-theme="dark"] .auth-vec-wave    { opacity: 0.14; }
 .muscle-popup-actions { display: flex; gap: 10px; margin-top: 16px; }
 .muscle-popup-actions .btn { flex: 1; }
 
-/* ==================== COMPACT / FALLBACK BREAKPOINTS ==================== */
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1180px) {
-  .home-grid.home-cockpit { grid-template-columns: 1fr 1fr; align-items: start; }
-  .physique-stage-card.physique-stage-seamless { grid-column: 1 / -1; order: -1; height: 450px; }
+  .home-grid.home-cockpit { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .physique-stage-card.physique-stage-seamless { grid-column: 1 / -1; order: -1; min-height: 440px; }
   .vyayam-desktop-grid, .ahar-desktop-grid { grid-template-columns: 1fr; }
   .vyayam-col-left, .ahar-desktop-grid .ahar-status-card { position: static; }
   .auth-shell { grid-template-columns: 1fr; padding-top: 10px; }
-  .health-providers-grid { grid-template-columns: 1fr; }
+  .panchang-layout { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 900px) {
@@ -1518,10 +1546,14 @@ html[data-theme="dark"] .auth-vec-wave    { opacity: 0.14; }
   .rail-nav-item.active::before { display: none; }
   .rail-footer { margin-top: 0; padding-top: 0; border-top: 0; flex-direction: row; align-items: center; }
   .theme-switch.rail-theme-switch { width: auto; }
-  .app-topbar-inner, .app-canvas, .week-strip-wrap { padding-inline: 16px; }
+  .app-topbar-inner { grid-template-columns: 1fr auto; padding-inline: 16px; }
+  .topbar-center-group { grid-column: 1 / -1; order: 3; justify-self: start; }
+  .app-canvas, .week-strip-wrap { padding-inline: 16px; }
 }
 
 @media (max-width: 680px) {
   .home-grid.home-cockpit { grid-template-columns: 1fr; }
-  .cm-top-grid, .cm-add-grid, .cm-manual-grid, .health-today-strip, .health-manual-grid, .prof-kpi-row { grid-template-columns: 1fr 1fr; }
+  .cm-top-grid, .cm-add-grid, .cm-manual-grid, .prof-kpi-row { grid-template-columns: 1fr 1fr; }
+  .cal-day.panchang-day { min-height: 54px; padding: 4px 3px; }
+  .cal-tithi-mini { display: none; }
 }

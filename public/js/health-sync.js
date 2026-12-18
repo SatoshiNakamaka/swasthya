@@ -1,11 +1,11 @@
-// Swasthya Profile Window, Health & Wearables Sync Hub (Apple Health / Google Fit / Health Connect / Google Health API),
+// Swasthya Profile Window, 1-Tap Weigh-In, Topbar Date Stepper,
 // Footer Modals (About & Privacy), and Multi-Language UI Engine (English / Hindi / Kannada).
 
-import { getErrorInfo, showGlobalErrorBanner } from './error-codes.js';
+import { showGlobalErrorBanner } from './error-codes.js';
 
 const PROFILE_KEY = 'desi_akhada_profile_v1';
-const HEALTH_SYNC_KEY = 'swasthya_health_sync_v1';
-const HEALTH_CONFIG_KEY = 'swasthya_health_oauth_v1';
+const ALT_PROFILE_KEY = 'swasthya_profile_v1';
+const BODY_LOGS_KEY = 'swasthya_body_logs_v1';
 const LANG_KEY = 'swasthya_lang_v1';
 
 const DEFAULT_PROFILE = {
@@ -25,9 +25,8 @@ const TRANSLATIONS = {
     navVyayam: 'Vyayam',
     navAhar: 'Ahar',
     btnGraphs: 'Graphs',
-    btnSummary: 'Summary',
-    btnMonth: 'Month',
-    btnHealth: 'Health Sync',
+    btnSummary: 'Day Summary',
+    btnMonth: 'Panchang',
     btnLogSet: '+ Log Set',
     btnMyWorkouts: 'My Workouts',
     btnAiPosture: 'AI Posture',
@@ -35,7 +34,6 @@ const TRANSLATIONS = {
     btnMealBuilder: 'Meal Builder',
     btnCustomMeal: '+ Custom Meal',
     homeRingsTitle: 'Today at a Glance',
-    homePulseTitle: 'Daily Pulse',
     homeRhythmTitle: 'Weekly Rhythm',
     homeQuickTitle: 'Log in One Tap',
     homeFocusTitle: 'Shareera Focus',
@@ -45,7 +43,6 @@ const TRANSLATIONS = {
     viewAhar: 'View Ahar ›',
     footerAbout: 'About',
     footerPrivacy: 'Privacy & Data',
-    footerHealth: 'Health Sync',
     footerProfile: 'Profile',
     footerLangLabel: 'Language'
   },
@@ -55,9 +52,8 @@ const TRANSLATIONS = {
     navVyayam: 'व्यायाम',
     navAhar: 'आहार',
     btnGraphs: 'ग्राफ',
-    btnSummary: 'सारांश',
-    btnMonth: 'माह',
-    btnHealth: 'हेल्थ सिंक',
+    btnSummary: 'दैनिक सारांश',
+    btnMonth: 'पञ्चाङ्ग',
     btnLogSet: '+ सेट जोड़ें',
     btnMyWorkouts: 'मेरे वर्कआउट',
     btnAiPosture: 'AI पॉश्चर',
@@ -65,7 +61,6 @@ const TRANSLATIONS = {
     btnMealBuilder: 'मील बिल्डर',
     btnCustomMeal: '+ कस्टम मील',
     homeRingsTitle: 'आज का संतुलन',
-    homePulseTitle: 'दैनिक गतिविधि',
     homeRhythmTitle: 'साप्ताहिक साधना',
     homeQuickTitle: 'त्वरित लॉग',
     homeFocusTitle: 'शरीर फोकस',
@@ -75,7 +70,6 @@ const TRANSLATIONS = {
     viewAhar: 'आहार देखें ›',
     footerAbout: 'परिचय',
     footerPrivacy: 'गोपनीयता',
-    footerHealth: 'हेल्थ सिंक',
     footerProfile: 'प्रोफ़ाइल',
     footerLangLabel: 'भाषा'
   },
@@ -85,9 +79,8 @@ const TRANSLATIONS = {
     navVyayam: 'ವ್ಯಾಯಾಮ',
     navAhar: 'ಆಹಾರ',
     btnGraphs: 'ಗ್ರಾಫ್‌ಗಳು',
-    btnSummary: 'ಸಾರಾಂಶ',
-    btnMonth: 'ತಿಂಗಳು',
-    btnHealth: 'ಹೆಲ್ತ್ ಸಿಂಕ್',
+    btnSummary: 'ದಿನದ ಸಾರಾಂಶ',
+    btnMonth: 'ಪಂಚಾಂಗ',
     btnLogSet: '+ ಸೆಟ್ ಸೇರಿಸಿ',
     btnMyWorkouts: 'ನನ್ನ ವರ್ಕೌಟ್',
     btnAiPosture: 'AI ಭಂಗಿ',
@@ -95,7 +88,6 @@ const TRANSLATIONS = {
     btnMealBuilder: 'ಮೀಲ್ ಬಿಲ್ಡರ್',
     btnCustomMeal: '+ ಕಸ್ಟಮ್ ಊಟ',
     homeRingsTitle: 'ಇಂದಿನ ಸಮತೋಲನ',
-    homePulseTitle: 'ದೈನಂದಿನ ಚಟುವಟಿಕೆ',
     homeRhythmTitle: 'ವಾರದ ಸಾಧನೆ',
     homeQuickTitle: 'ಒಂದೇ ಟ್ಯಾಪ್ ಲಾಗ್',
     homeFocusTitle: 'ಶರೀರ ಫೋಕಸ್',
@@ -105,7 +97,6 @@ const TRANSLATIONS = {
     viewAhar: 'ಆಹಾರ ನೋಡಿ ›',
     footerAbout: 'ಕುರಿತು',
     footerPrivacy: 'ಗೌಪ್ಯತೆ',
-    footerHealth: 'ಹೆಲ್ತ್ ಸಿಂಕ್',
     footerProfile: 'ಪ್ರೊಫೈಲ್',
     footerLangLabel: 'ಭಾಷೆ'
   }
@@ -119,49 +110,42 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-function todayDateKey() {
+function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function readProfile() {
+function formatShortDate(key) {
+  if (!key) return '';
+  const parts = String(key).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return String(key);
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+function readJson(key, fallback) {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : { ...DEFAULT_PROFILE };
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
   } catch {
-    return { ...DEFAULT_PROFILE };
+    return fallback;
   }
+}
+
+function readProfile() {
+  const legacy = readJson(PROFILE_KEY, null);
+  const current = readJson(ALT_PROFILE_KEY, null);
+  return { ...DEFAULT_PROFILE, ...(current || {}), ...(legacy || {}) };
 }
 
 function writeProfile(prof) {
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(prof));
+    const json = JSON.stringify(prof);
+    localStorage.setItem(PROFILE_KEY, json);
+    localStorage.setItem(ALT_PROFILE_KEY, json);
   } catch {
     showGlobalErrorBanner('SW-DATA-401', 5000);
   }
-}
-
-function readHealthStore() {
-  try {
-    const raw = localStorage.getItem(HEALTH_SYNC_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      byDate: parsed?.byDate && typeof parsed.byDate === 'object' ? parsed.byDate : {},
-      lastSource: parsed?.lastSource || 'Not synced yet',
-      lastSyncedAt: parsed?.lastSyncedAt || 0
-    };
-  } catch {
-    return { byDate: {}, lastSource: 'Not synced yet', lastSyncedAt: 0 };
-  }
-}
-
-function writeHealthStore(store) {
-  try {
-    localStorage.setItem(HEALTH_SYNC_KEY, JSON.stringify(store));
-  } catch {
-    showGlobalErrorBanner('SW-DATA-401', 5000);
-  }
-  window.dispatchEvent(new CustomEvent('swasthya:health-updated', { detail: store }));
 }
 
 function computeTargets(p) {
@@ -196,181 +180,53 @@ function closeBackdrop(el) {
   }
 }
 
-// ==================== 1. APPLE HEALTH & GOOGLE FIT / HEALTH CONNECT FILE PARSERS ====================
-function normalizeDateStr(raw) {
-  const s = String(raw || '').trim();
-  const iso = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (iso) {
-    return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
-  }
-  const d = new Date(s);
-  if (!Number.isNaN(d.getTime())) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-  return null;
-}
+// ==================== 1. BODY WEIGHT LOG HELPERS ====================
+function getBodyLogEntries() {
+  const raw = readJson(BODY_LOGS_KEY, {});
+  const list = [];
 
-function parseAppleHealthXml(xmlText) {
-  const byDate = {};
-  const ensure = (k) => {
-    if (!byDate[k]) byDate[k] = { steps: 0, activeKcal: 0, sleepHours: 0, hrSum: 0, hrCount: 0 };
-    return byDate[k];
-  };
-
-  // Scan <Record ...> tags efficiently without building a giant DOM tree
-  const recordRe = /<Record\b[^>]+>/gi;
-  let match;
-  let matchedRecords = 0;
-
-  while ((match = recordRe.exec(xmlText)) !== null) {
-    const tag = match[0];
-    const typeMatch = tag.match(/\btype="([^"]+)"/i);
-    if (!typeMatch) continue;
-    const type = typeMatch[1];
-
-    if (
-      type !== 'HKQuantityTypeIdentifierStepCount' &&
-      type !== 'HKQuantityTypeIdentifierActiveEnergyBurned' &&
-      type !== 'HKQuantityTypeIdentifierRestingHeartRate' &&
-      type !== 'HKCategoryTypeIdentifierSleepAnalysis'
-    ) {
-      continue;
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (!item || !item.date) continue;
+      const w = Number(item.weightKg);
+      if (Number.isFinite(w) && w > 0) list.push({ date: String(item.date), weightKg: w });
     }
-
-    const startMatch = tag.match(/\bstartDate="([^"]+)"/i);
-    const dateKey = normalizeDateStr(startMatch?.[1]);
-    if (!dateKey) continue;
-
-    const bucket = ensure(dateKey);
-    matchedRecords++;
-
-    if (type === 'HKQuantityTypeIdentifierStepCount') {
-      const val = Number(tag.match(/\bvalue="([^"]+)"/i)?.[1]) || 0;
-      bucket.steps += val;
-    } else if (type === 'HKQuantityTypeIdentifierActiveEnergyBurned') {
-      const val = Number(tag.match(/\bvalue="([^"]+)"/i)?.[1]) || 0;
-      bucket.activeKcal += val;
-    } else if (type === 'HKQuantityTypeIdentifierRestingHeartRate') {
-      const val = Number(tag.match(/\bvalue="([^"]+)"/i)?.[1]) || 0;
-      if (val > 25 && val < 200) {
-        bucket.hrSum += val;
-        bucket.hrCount += 1;
-      }
-    } else if (type === 'HKCategoryTypeIdentifierSleepAnalysis') {
-      const endMatch = tag.match(/\bendDate="([^"]+)"/i);
-      const valStr = tag.match(/\bvalue="([^"]+)"/i)?.[1] || '';
-      if (!/Awake/i.test(valStr) && startMatch?.[1] && endMatch?.[1]) {
-        const sMs = Date.parse(startMatch[1]);
-        const eMs = Date.parse(endMatch[1]);
-        if (Number.isFinite(sMs) && Number.isFinite(eMs) && eMs > sMs) {
-          bucket.sleepHours += (eMs - sMs) / 3600000;
-        }
-      }
+  } else if (raw && typeof raw === 'object') {
+    for (const [date, item] of Object.entries(raw)) {
+      const w = Number(item?.weightKg ?? item?.weight ?? item);
+      if (Number.isFinite(w) && w > 0) list.push({ date, weightKg: w });
     }
   }
 
-  if (!matchedRecords) return null;
-
-  const out = {};
-  for (const [k, v] of Object.entries(byDate)) {
-    out[k] = {
-      steps: Math.round(v.steps),
-      activeKcal: Math.round(v.activeKcal),
-      sleepHours: Number(Math.min(18, v.sleepHours).toFixed(1)),
-      restingHr: v.hrCount ? Math.round(v.hrSum / v.hrCount) : 0,
-      source: 'Apple Health'
-    };
-  }
-  return out;
+  return list.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function parseGoogleFitCsv(csvText) {
-  const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length < 2) return null;
+function saveWeightEntry(dateKey, weightKg) {
+  const cleanW = Number(weightKg.toFixed(1));
+  const raw = readJson(BODY_LOGS_KEY, {});
 
-  const headers = lines[0].split(',').map((h) => h.replace(/^"|"$/g, '').trim().toLowerCase());
-  const dateIdx = headers.findIndex((h) => /date|day|time/.test(h));
-  const stepIdx = headers.findIndex((h) => /step/.test(h));
-  const calIdx = headers.findIndex((h) => /calor|kcal|energy/.test(h));
-  const hrIdx = headers.findIndex((h) => /heart|bpm|resting/.test(h));
-  const sleepIdx = headers.findIndex((h) => /sleep/.test(h));
-
-  if (dateIdx === -1 || (stepIdx === -1 && calIdx === -1 && hrIdx === -1 && sleepIdx === -1)) {
-    return null;
-  }
-
-  const out = {};
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
-    const dateKey = normalizeDateStr(cols[dateIdx]);
-    if (!dateKey) continue;
-
-    const steps = stepIdx >= 0 ? Math.round(Number(cols[stepIdx]) || 0) : 0;
-    const activeKcal = calIdx >= 0 ? Math.round(Number(cols[calIdx]) || 0) : 0;
-    const restingHr = hrIdx >= 0 ? Math.round(Number(cols[hrIdx]) || 0) : 0;
-    let sleepVal = sleepIdx >= 0 ? Number(cols[sleepIdx]) || 0 : 0;
-    // Google Fit exports sleep in milliseconds or minutes in some sheets
-    if (sleepVal > 10000) sleepVal = sleepVal / 3600000;
-    else if (sleepVal > 24) sleepVal = sleepVal / 60;
-
-    if (steps || activeKcal || restingHr || sleepVal) {
-      out[dateKey] = {
-        steps,
-        activeKcal,
-        restingHr,
-        sleepHours: Number(Math.min(18, sleepVal).toFixed(1)),
-        source: 'Google Fit / Health Connect'
-      };
-    }
-  }
-  return Object.keys(out).length ? out : null;
-}
-
-function parseHealthJson(jsonText) {
-  let parsed;
   try {
-    parsed = JSON.parse(jsonText);
+    if (Array.isArray(raw)) {
+      const idx = raw.findIndex((item) => item?.date === dateKey);
+      if (idx >= 0) raw[idx] = { ...raw[idx], weightKg: cleanW };
+      else raw.push({ date: dateKey, weightKg: cleanW });
+      localStorage.setItem(BODY_LOGS_KEY, JSON.stringify(raw));
+    } else {
+      const map = raw && typeof raw === 'object' ? raw : {};
+      const prev = map[dateKey] && typeof map[dateKey] === 'object' ? map[dateKey] : {};
+      map[dateKey] = { ...prev, weightKg: cleanW };
+      localStorage.setItem(BODY_LOGS_KEY, JSON.stringify(map));
+    }
+
+    const prof = readProfile();
+    prof.weightKg = cleanW;
+    writeProfile(prof);
   } catch {
-    return null;
+    showGlobalErrorBanner('SW-DATA-401', 5000);
   }
 
-  const rows = Array.isArray(parsed)
-    ? parsed
-    : Array.isArray(parsed?.days)
-      ? parsed.days
-      : Array.isArray(parsed?.records)
-        ? parsed.records
-        : Array.isArray(parsed?.bucket)
-          ? parsed.bucket
-          : null;
-
-  const out = {};
-
-  if (rows) {
-    for (const r of rows) {
-      const dateKey = normalizeDateStr(r.date || r.day || r.startDate || r.startTimeMillis);
-      if (!dateKey) continue;
-      const steps = Math.round(Number(r.steps ?? r.stepCount ?? 0) || 0);
-      const activeKcal = Math.round(Number(r.activeKcal ?? r.activeCalories ?? r.calories ?? 0) || 0);
-      const sleepHours = Number((Number(r.sleepHours ?? r.sleep ?? 0) || 0).toFixed(1));
-      const restingHr = Math.round(Number(r.restingHr ?? r.heartRate ?? 0) || 0);
-      out[dateKey] = { steps, activeKcal, sleepHours, restingHr, source: r.source || 'Health Import' };
-    }
-  } else if (parsed && typeof parsed === 'object') {
-    for (const [k, v] of Object.entries(parsed)) {
-      const dateKey = normalizeDateStr(k);
-      if (!dateKey || !v || typeof v !== 'object') continue;
-      out[dateKey] = {
-        steps: Math.round(Number(v.steps ?? 0) || 0),
-        activeKcal: Math.round(Number(v.activeKcal ?? v.calories ?? 0) || 0),
-        sleepHours: Number((Number(v.sleepHours ?? 0) || 0).toFixed(1)),
-        restingHr: Math.round(Number(v.restingHr ?? 0) || 0),
-        source: v.source || 'Health Import'
-      };
-    }
-  }
-
-  return Object.keys(out).length ? out : null;
+  window.dispatchEvent(new CustomEvent('swasthya:profile-updated', { detail: { weightKg: cleanW } }));
+  window.dispatchEvent(new CustomEvent('swasthya:logs-updated'));
 }
 
 // ==================== 2. PROFILE WINDOW (CLICKING "MAHI") ====================
@@ -448,7 +304,6 @@ function createProfileModal() {
 
           <div class="prof-actions-row">
             <button type="submit" class="btn btn-primary">Save Profile</button>
-            <button type="button" class="btn btn-haldi" id="profOpenHealthBtn">Health &amp; Wearables</button>
             <button type="button" class="btn btn-ghost" id="profOpenAccountBtn">Cloud Account</button>
           </div>
         </form>
@@ -460,110 +315,140 @@ function createProfileModal() {
   return backdrop;
 }
 
-// ==================== 3. HEALTH & WEARABLES SYNC HUB ====================
-function createHealthSyncModal() {
-  document.getElementById('swasthyaHealthSheet')?.remove();
+// ==================== 3. 1-TAP WEIGH-IN MODAL ====================
+function initQuickWeighIn() {
+  document.getElementById('swWeighBackdrop')?.remove();
 
   const backdrop = document.createElement('div');
-  backdrop.className = 'sheet-backdrop';
-  backdrop.id = 'swasthyaHealthSheet';
+  backdrop.id = 'swWeighBackdrop';
+  backdrop.className = 'weigh-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
-
   backdrop.innerHTML = `
-    <div class="focus-sheet sheet-wide sheet-health" role="dialog" aria-modal="true" aria-label="Health & Wearables Sync">
-      <div class="sheet-grab" aria-hidden="true"></div>
-      <div class="sheet-head">
+    <div class="weigh-modal" role="dialog" aria-modal="true" aria-label="Log Body Weight">
+      <div class="weigh-modal-head">
         <div>
-          <span class="angle-badge">Connected Health &amp; Wearables</span>
-          <h2 class="sheet-title">Health Sync Hub</h2>
+          <span class="kicker-quiet">Poshan • Morning Check-In</span>
+          <h3>Log Today's Weight</h3>
         </div>
-        <button type="button" class="sb-close-btn" id="healthCloseBtn" aria-label="Close">✕</button>
+        <button type="button" class="sb-close-btn" id="weighCloseBtn" aria-label="Close">✕</button>
       </div>
-
-      <div class="sheet-body">
-        <div class="health-today-strip" id="healthTodayStrip"></div>
-
-        <div class="health-providers-grid">
-          <div class="health-provider-card">
-            <div class="health-prov-head">
-              <strong>Apple Health</strong>
-              <span class="health-badge badge-import">XML / JSON Import</span>
-            </div>
-            <p class="muted">Apple HealthKit is restricted to iOS apps. Export your data from iPhone Health → Profile → Export All Health Data, then drop <code>export.xml</code> or JSON here.</p>
-            <label class="btn btn-haldi btn-sm health-file-btn">
-              <span>Import Apple Health File</span>
-              <input type="file" id="appleHealthFileInput" accept=".xml,.json" hidden />
-            </label>
-          </div>
-
-          <div class="health-provider-card">
-            <div class="health-prov-head">
-              <strong>Google Fit &amp; Health Connect</strong>
-              <span class="health-badge badge-import">CSV / JSON Import</span>
-            </div>
-            <p class="muted">Import Google Takeout <code>Daily activity metrics.csv</code> or Health Connect JSON exports to sync steps, active calories, sleep, and heart rate.</p>
-            <label class="btn btn-haldi btn-sm health-file-btn">
-              <span>Import Google Fit / CSV</span>
-              <input type="file" id="googleFitFileInput" accept=".csv,.json" hidden />
-            </label>
-          </div>
-
-          <div class="health-provider-card">
-            <div class="health-prov-head">
-              <strong>Google Health API (OAuth)</strong>
-              <span class="health-badge badge-oauth">Web Connector</span>
-            </div>
-            <p class="muted">Google Fit REST API is deprecated; Google Health API requires a verified Google Cloud OAuth Client ID for live cloud sync.</p>
-            <div class="health-oauth-row">
-              <input type="text" id="googleHealthClientIdInput" placeholder="Paste Google OAuth Client ID (optional)" />
-              <button type="button" class="btn btn-ghost btn-sm" id="saveGoogleHealthClientBtn">Save</button>
-            </div>
-          </div>
+      <form id="swWeighForm">
+        <div class="weigh-input-row">
+          <input type="number" id="swWeighInput" min="30" max="250" step="0.1" placeholder="kg" required />
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
-
-        <form id="healthManualForm" class="health-manual-box">
-          <div class="health-manual-head">
-            <div>
-              <strong>Quick Daily Health Entry</strong>
-              <small class="muted" id="healthLastSyncNote">Log today's watch / phone metrics directly</small>
-            </div>
-            <input type="date" id="healthDateInput" aria-label="Health metrics date" />
-          </div>
-
-          <div class="health-manual-grid">
-            <label>
-              <span>Steps</span>
-              <input type="number" id="hmStepsInput" min="0" max="150000" placeholder="e.g., 8500" />
-            </label>
-            <label>
-              <span>Active Calories (kcal)</span>
-              <input type="number" id="hmActiveKcalInput" min="0" max="10000" placeholder="e.g., 420" />
-            </label>
-            <label>
-              <span>Sleep (hours)</span>
-              <input type="number" id="hmSleepInput" min="0" max="24" step="0.1" placeholder="e.g., 7.5" />
-            </label>
-            <label>
-              <span>Resting HR (bpm)</span>
-              <input type="number" id="hmHrInput" min="30" max="200" placeholder="e.g., 62" />
-            </label>
-          </div>
-
-          <p class="health-sync-msg" id="healthSyncMsg" hidden></p>
-
-          <div class="health-manual-actions">
-            <button type="submit" class="btn btn-primary btn-sm">Save Health Metrics</button>
-          </div>
-        </form>
-      </div>
+        <p class="weigh-delta-hint" id="swWeighHint">Updates your weight trend graph and macro targets.</p>
+      </form>
     </div>
   `;
-
   document.body.appendChild(backdrop);
-  return backdrop;
+
+  const input = backdrop.querySelector('#swWeighInput');
+  const hint = backdrop.querySelector('#swWeighHint');
+  const form = backdrop.querySelector('#swWeighForm');
+  const closeBtn = backdrop.querySelector('#weighCloseBtn');
+
+  function syncWeightChip() {
+    const valEl = document.getElementById('homeLatestWeightVal');
+    if (!valEl) return;
+    const entries = getBodyLogEntries();
+    const latest = entries[entries.length - 1];
+    if (latest) {
+      valEl.textContent = `${latest.weightKg} kg`;
+    } else {
+      const prof = readProfile();
+      valEl.textContent = prof.weightKg ? `${prof.weightKg} kg` : 'Log kg';
+    }
+  }
+
+  function openWeighIn() {
+    const entries = getBodyLogEntries();
+    const latest = entries[entries.length - 1];
+    const prof = readProfile();
+    input.value = latest ? latest.weightKg : prof.weightKg || '';
+
+    if (entries.length >= 2) {
+      const prev = entries[entries.length - 2];
+      const diff = Number((latest.weightKg - prev.weightKg).toFixed(1));
+      const sign = diff > 0 ? '+' : '';
+      hint.textContent = `Last logged ${latest.weightKg} kg (${formatShortDate(latest.date)}) • ${sign}${diff} kg vs prior entry.`;
+    } else if (latest) {
+      hint.textContent = `Last logged ${latest.weightKg} kg on ${formatShortDate(latest.date)}.`;
+    } else {
+      hint.textContent = 'Log your morning weigh-in to start tracking your 7-day trend.';
+    }
+
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 50);
+  }
+
+  function closeWeighIn() {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const w = Number(input.value);
+    if (!Number.isFinite(w) || w < 30 || w > 250) return;
+    saveWeightEntry(todayKey(), w);
+    syncWeightChip();
+    closeWeighIn();
+  });
+
+  closeBtn.addEventListener('click', closeWeighIn);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeWeighIn();
+  });
+  document.getElementById('homeQuickWeightBtn')?.addEventListener('click', openWeighIn);
+
+  syncWeightChip();
+  return { backdrop, closeWeighIn, syncWeightChip };
 }
 
-// ==================== 4. ABOUT & PRIVACY MODALS (FOOTER) ====================
+// ==================== 4. TOPBAR < DATE > STEPPER ====================
+function initDateStepper() {
+  const prevBtn = document.getElementById('quickDatePrevBtn');
+  const nextBtn = document.getElementById('quickDateNextBtn');
+
+  function stepDay(dir) {
+    const strip = document.getElementById('weekStrip');
+    if (!strip) return;
+    const selected = strip.querySelector('.week-day-pill.is-selected');
+    if (!selected) return;
+
+    if (dir < 0) {
+      if (selected.previousElementSibling) {
+        selected.previousElementSibling.click();
+      } else {
+        document.getElementById('prevWeekBtn')?.click();
+        requestAnimationFrame(() => {
+          const pills = strip.querySelectorAll('.week-day-pill');
+          pills[pills.length - 1]?.click();
+        });
+      }
+    } else {
+      if (selected.nextElementSibling) {
+        selected.nextElementSibling.click();
+      } else {
+        document.getElementById('nextWeekBtn')?.click();
+        requestAnimationFrame(() => {
+          const pills = strip.querySelectorAll('.week-day-pill');
+          pills[0]?.click();
+        });
+      }
+    }
+  }
+
+  prevBtn?.addEventListener('click', () => stepDay(-1));
+  nextBtn?.addEventListener('click', () => stepDay(1));
+}
+
+// ==================== 5. ABOUT & PRIVACY MODALS ====================
 function createInfoModal(id, badge, title, bodyHtml) {
   document.getElementById(id)?.remove();
   const backdrop = document.createElement('div');
@@ -591,7 +476,7 @@ function createInfoModal(id, badge, title, bodyHtml) {
   return backdrop;
 }
 
-// ==================== 5. LANGUAGE SWITCHER ====================
+// ==================== 6. LANGUAGE SWITCHER ====================
 function applyLanguage(langCode) {
   const code = TRANSLATIONS[langCode] ? langCode : 'en';
   const t = TRANSLATIONS[code];
@@ -603,6 +488,7 @@ function applyLanguage(langCode) {
     // ignore
   }
 
+  // Updates every [data-i18n] span cleanly without overwriting SVG icons
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
     if (key && t[key]) {
@@ -614,10 +500,6 @@ function applyLanguage(langCode) {
     ['#modeHomeBtn span', t.navHome],
     ['#modeVyayamBtn span', t.navVyayam],
     ['#modeAharBtn span', t.navAhar],
-    ['#openAnalyticsBtn', t.btnGraphs],
-    ['#openDaySummaryBtn', t.btnSummary],
-    ['#openCalendarBtn', t.btnMonth],
-    ['#openHealthSyncBtn', t.btnHealth],
     ['#openQuickLogBtn', t.btnLogSet],
     ['#openWorkoutBuilderBtn', t.btnMyWorkouts],
     ['#openExercisePickerBtn', t.btnAiPosture],
@@ -639,20 +521,22 @@ function applyLanguage(langCode) {
 }
 
 // ==================== MAIN INITIALIZER ====================
-function initHealthAndProfileSuite() {
+function initProfileAndSiteUtilities() {
   const profileSheet = createProfileModal();
-  const healthSheet = createHealthSyncModal();
+  const weighIn = initQuickWeighIn();
+  initDateStepper();
 
   const aboutSheet = createInfoModal(
     'swasthyaAboutSheet',
     'स्वास्थ्य • Swasthya',
     'About Swasthya',
     `
-      <p><strong>Swasthya</strong> is an Indian-first strength, Akhada conditioning, and macro-tracking web application built on empirical nutrition (ICMR-NIN IFCT 2017) and progressive overload principles.</p>
+      <p><strong>Swasthya</strong> is a focused Indian training, Akhada conditioning, and macro-tracking web app built on ICMR-NIN IFCT 2017 nutrition and Sanatan Panchang rhythm.</p>
       <ul class="info-list">
         <li><strong>Shareera 3D Atlas:</strong> Interactive 14-zone physique with live 7-day training volume heatmap and tempo cues.</li>
-        <li><strong>Vyayam:</strong> Supports both Strength (sets × reps × kg with double-progression prompts) and Duration sports (badminton, cycling, sprinting, walking, Akhada conditioning).</li>
-        <li><strong>Ahar:</strong> Real Indian household portions (roti, bhakri, katori, ragi mudde), Tadka oil adjustment, protein-density scores, and 1-tap Regular Thalis.</li>
+        <li><strong>Vyayam:</strong> Supports Strength sets (with Working/Failure/Warmup/Drop tags and Epley e1RM) and Duration sports (badminton, cycling, sprinting, walking).</li>
+        <li><strong>Ahar:</strong> Indian household portions (roti, bhakri, katori, ragi mudde), Tadka oil adjustment, custom meals, and click-to-rename dishes.</li>
+        <li><strong>Sanatan Panchang:</strong> Astronomical Udaya Tithi, Purnima, Amavasya, Ekadashi, and Shubh/Caution training &amp; food cues.</li>
       </ul>
     `
   );
@@ -662,11 +546,11 @@ function initHealthAndProfileSuite() {
     'Privacy & Local-First Storage',
     'Privacy & Your Data',
     `
-      <p>Swasthya works offline-first directly inside your browser.</p>
+      <p>Swasthya runs offline-first directly inside your browser.</p>
       <ul class="info-list">
         <li><strong>Camera &amp; AI Posture:</strong> Pose tracking runs 100% on-device. Camera video is never recorded or uploaded.</li>
-        <li><strong>Health Imports:</strong> Apple Health XML and Google Fit CSV files are parsed locally in your browser memory; raw files are never uploaded to any server.</li>
-        <li><strong>Cloud Sync (Optional):</strong> Only when signed in are your structured workout, meal, profile, and health summaries synced to your Cloudflare D1 account.</li>
+        <li><strong>Local Storage:</strong> Workouts, custom meals, weight logs, and profile targets stay stored locally on your device.</li>
+        <li><strong>Cloud Sync (Optional):</strong> Only when signed in are your structured logs synced to your Cloudflare D1 account.</li>
       </ul>
     `
   );
@@ -745,7 +629,6 @@ function initHealthAndProfileSuite() {
 
     writeProfile(next);
 
-    // Sync header greeting & 3D gender immediately
     const greetName = document.getElementById('greetingName');
     const greetAvatar = document.getElementById('greetingAvatar');
     if (greetName) greetName.textContent = next.name;
@@ -755,6 +638,7 @@ function initHealthAndProfileSuite() {
     window.dispatchEvent(new CustomEvent('swasthya:profile-updated', { detail: next }));
     window.dispatchEvent(new CustomEvent('swasthya:logs-updated'));
 
+    weighIn.syncWeightChip();
     renderProfileKpis(next);
     profSaveStatus.textContent = '✓ Profile & daily macro targets updated.';
     profSaveStatus.hidden = false;
@@ -764,189 +648,12 @@ function initHealthAndProfileSuite() {
   profileSheet.addEventListener('click', (e) => {
     if (e.target === profileSheet) closeBackdrop(profileSheet);
   });
-  profileSheet.querySelector('#profOpenHealthBtn')?.addEventListener('click', () => {
-    closeBackdrop(profileSheet);
-    openHealthModal();
-  });
   profileSheet.querySelector('#profOpenAccountBtn')?.addEventListener('click', () => {
     closeBackdrop(profileSheet);
     document.getElementById('openAuthScreenBtn')?.click();
   });
 
-  // ---- Health Sync Modal Logic ----
-  const healthTodayStrip = healthSheet.querySelector('#healthTodayStrip');
-  const healthLastSyncNote = healthSheet.querySelector('#healthLastSyncNote');
-  const healthDateInput = healthSheet.querySelector('#healthDateInput');
-  const hmStepsInput = healthSheet.querySelector('#hmStepsInput');
-  const hmActiveKcalInput = healthSheet.querySelector('#hmActiveKcalInput');
-  const hmSleepInput = healthSheet.querySelector('#hmSleepInput');
-  const hmHrInput = healthSheet.querySelector('#hmHrInput');
-  const healthSyncMsg = healthSheet.querySelector('#healthSyncMsg');
-  const googleHealthClientIdInput = healthSheet.querySelector('#googleHealthClientIdInput');
-
-  function syncHealthDisplays() {
-    const store = readHealthStore();
-    const tKey = todayDateKey();
-    const todayData = store.byDate[tKey] || { steps: 0, activeKcal: 0, sleepHours: 0, restingHr: 0 };
-
-    // Update compact Home steps badge if present
-    const homeStepsEl = document.getElementById('homeStepsVal');
-    if (homeStepsEl) {
-      homeStepsEl.textContent = todayData.steps ? todayData.steps.toLocaleString('en-IN') : '—';
-    }
-
-    if (healthTodayStrip) {
-      healthTodayStrip.innerHTML = `
-        <div class="health-kpi"><span>Steps (Today)</span><strong>${todayData.steps ? todayData.steps.toLocaleString('en-IN') : '0'}</strong></div>
-        <div class="health-kpi"><span>Active Burn</span><strong>${todayData.activeKcal || 0} kcal</strong></div>
-        <div class="health-kpi"><span>Sleep</span><strong>${todayData.sleepHours ? `${todayData.sleepHours}h` : '—'}</strong></div>
-        <div class="health-kpi"><span>Resting HR</span><strong>${todayData.restingHr ? `${todayData.restingHr} bpm` : '—'}</strong></div>
-      `;
-    }
-
-    if (healthLastSyncNote) {
-      if (store.lastSyncedAt) {
-        const ts = new Date(store.lastSyncedAt).toLocaleString('en-IN', {
-          day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-        });
-        healthLastSyncNote.textContent = `Last updated via ${store.lastSource} • ${ts}`;
-      } else {
-        healthLastSyncNote.textContent = 'Import a health file above or enter daily watch metrics below';
-      }
-    }
-  }
-
-  function loadDateIntoHealthForm(dateKey) {
-    const store = readHealthStore();
-    const d = store.byDate[dateKey] || {};
-    hmStepsInput.value = d.steps || '';
-    hmActiveKcalInput.value = d.activeKcal || '';
-    hmSleepInput.value = d.sleepHours || '';
-    hmHrInput.value = d.restingHr || '';
-  }
-
-  function openHealthModal() {
-    const tKey = todayDateKey();
-    healthDateInput.value = tKey;
-    loadDateIntoHealthForm(tKey);
-    healthSyncMsg.hidden = true;
-    try {
-      const cfg = JSON.parse(localStorage.getItem(HEALTH_CONFIG_KEY) || '{}');
-      if (googleHealthClientIdInput) googleHealthClientIdInput.value = cfg.googleClientId || '';
-    } catch {
-      // ignore
-    }
-    syncHealthDisplays();
-    openBackdrop(healthSheet);
-  }
-
-  healthDateInput?.addEventListener('change', () => {
-    if (healthDateInput.value) loadDateIntoHealthForm(healthDateInput.value);
-  });
-
-  function setHealthStatus(msg, isError = false) {
-    healthSyncMsg.textContent = msg;
-    healthSyncMsg.classList.toggle('is-error', isError);
-    healthSyncMsg.hidden = !msg;
-  }
-
-  async function handleHealthFileImport(file, providerLabel) {
-    if (!file) return;
-    if (file.size > 45 * 1024 * 1024) {
-      const err = getErrorInfo('SW-DATA-402', 'File is larger than 45 MB. Export a recent range or CSV summary for browser import.');
-      showGlobalErrorBanner(err, 6000);
-      setHealthStatus(`${err.code}: ${err.message}`, true);
-      return;
-    }
-
-    setHealthStatus(`Reading ${file.name}...`, false);
-    try {
-      const text = await file.text();
-      let imported = null;
-
-      if (file.name.toLowerCase().endsWith('.xml') || text.trim().startsWith('<')) {
-        imported = parseAppleHealthXml(text);
-      } else if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
-        imported = parseHealthJson(text);
-      } else {
-        imported = parseGoogleFitCsv(text);
-      }
-
-      if (!imported || !Object.keys(imported).length) {
-        const err = getErrorInfo('SW-DATA-402', `No recognizable step, calorie, sleep, or heart-rate records found in ${file.name}.`);
-        showGlobalErrorBanner(err, 6000);
-        setHealthStatus(`${err.code}: ${err.message}`, true);
-        return;
-      }
-
-      const store = readHealthStore();
-      Object.assign(store.byDate, imported);
-      store.lastSource = providerLabel;
-      store.lastSyncedAt = Date.now();
-      writeHealthStore(store);
-
-      const count = Object.keys(imported).length;
-      const latestKey = Object.keys(imported).sort().pop();
-      healthDateInput.value = latestKey;
-      loadDateIntoHealthForm(latestKey);
-      syncHealthDisplays();
-      setHealthStatus(`✓ Imported ${count} day(s) of metrics from ${providerLabel} (latest: ${latestKey}).`, false);
-    } catch {
-      const err = getErrorInfo('SW-DATA-402', 'Could not parse the selected health export file.');
-      showGlobalErrorBanner(err, 6000);
-      setHealthStatus(`${err.code}: ${err.message}`, true);
-    }
-  }
-
-  healthSheet.querySelector('#appleHealthFileInput')?.addEventListener('change', (e) => {
-    handleHealthFileImport(e.target.files?.[0], 'Apple Health');
-    e.target.value = '';
-  });
-
-  healthSheet.querySelector('#googleFitFileInput')?.addEventListener('change', (e) => {
-    handleHealthFileImport(e.target.files?.[0], 'Google Fit / Health Connect');
-    e.target.value = '';
-  });
-
-  healthSheet.querySelector('#saveGoogleHealthClientBtn')?.addEventListener('click', () => {
-    const clientId = (googleHealthClientIdInput?.value || '').trim();
-    try {
-      localStorage.setItem(HEALTH_CONFIG_KEY, JSON.stringify({ googleClientId: clientId }));
-    } catch {
-      // ignore
-    }
-    setHealthStatus(
-      clientId
-        ? '✓ Google Health OAuth Client ID saved locally. Ready for Worker OAuth callback setup.'
-        : 'Cleared saved Google Health Client ID.',
-      false
-    );
-  });
-
-  healthSheet.querySelector('#healthManualForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const dateKey = healthDateInput.value || todayDateKey();
-    const store = readHealthStore();
-    store.byDate[dateKey] = {
-      steps: Math.max(0, Math.round(Number(hmStepsInput.value) || 0)),
-      activeKcal: Math.max(0, Math.round(Number(hmActiveKcalInput.value) || 0)),
-      sleepHours: Math.max(0, Math.min(24, Number((Number(hmSleepInput.value) || 0).toFixed(1)))),
-      restingHr: Math.max(0, Math.round(Number(hmHrInput.value) || 0)),
-      source: 'Manual Sync'
-    };
-    store.lastSource = 'Manual Sync';
-    store.lastSyncedAt = Date.now();
-    writeHealthStore(store);
-    syncHealthDisplays();
-    setHealthStatus(`✓ Saved health metrics for ${dateKey}.`, false);
-  });
-
-  healthSheet.querySelector('#healthCloseBtn')?.addEventListener('click', () => closeBackdrop(healthSheet));
-  healthSheet.addEventListener('click', (e) => {
-    if (e.target === healthSheet) closeBackdrop(healthSheet);
-  });
-
-  // ---- Bind Triggers (Clickable "Mahi" Name, Header & Footer Controls) ----
+  // ---- Bind Triggers ----
   const bindProfileClick = (el) => {
     if (!el) return;
     el.addEventListener('click', (e) => {
@@ -959,24 +666,21 @@ function initHealthAndProfileSuite() {
   bindProfileClick(document.getElementById('greetingName'));
   bindProfileClick(document.getElementById('footerProfileBtn'));
 
-  document.getElementById('openHealthSyncBtn')?.addEventListener('click', openHealthModal);
-  document.getElementById('footerHealthBtn')?.addEventListener('click', openHealthModal);
-  document.getElementById('homeHealthTileBtn')?.addEventListener('click', openHealthModal);
   document.getElementById('footerAboutBtn')?.addEventListener('click', () => openBackdrop(aboutSheet));
   document.getElementById('footerPrivacyBtn')?.addEventListener('click', () => openBackdrop(privacySheet));
-
-  document.getElementById('footerLangSelect')?.addEventListener('change', (e) => {
-    applyLanguage(e.target.value);
-  });
+  document.getElementById('footerLangSelect')?.addEventListener('change', (e) => applyLanguage(e.target.value));
 
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    [profileSheet, healthSheet, aboutSheet, privacySheet].forEach((sheet) => {
+    if (weighIn.backdrop.classList.contains('open')) weighIn.closeWeighIn();
+    [profileSheet, aboutSheet, privacySheet].forEach((sheet) => {
       if (sheet.classList.contains('open')) closeBackdrop(sheet);
     });
   });
 
-  // Restore saved language & initial health displays
+  window.addEventListener('swasthya:profile-updated', weighIn.syncWeightChip);
+  window.addEventListener('storage', weighIn.syncWeightChip);
+
   let savedLang = 'en';
   try {
     savedLang = localStorage.getItem(LANG_KEY) || 'en';
@@ -984,14 +688,10 @@ function initHealthAndProfileSuite() {
     savedLang = 'en';
   }
   applyLanguage(savedLang);
-  syncHealthDisplays();
-
-  window.addEventListener('storage', syncHealthDisplays);
-  window.addEventListener('swasthya:health-updated', syncHealthDisplays);
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initHealthAndProfileSuite, { once: true });
+  document.addEventListener('DOMContentLoaded', initProfileAndSiteUtilities, { once: true });
 } else {
-  queueMicrotask(initHealthAndProfileSuite);
+  queueMicrotask(initProfileAndSiteUtilities);
 }

@@ -1,6 +1,6 @@
 // Swasthya Daily Vyayam & Ahar Logs — Complete Engine
-// Includes Strength vs. Duration Workout Modes, Set Types (Working/Failure/Warmup/Drop),
-// Live Epley e1RM Preview, Double Progression, Akhada/Sport Presets, Biomechanics Drawer,
+// Includes Hindu Panchang Month Calendar (Purnima/Amavasya/Ekadashi/Shubh/Caution + Vyayam/Ahar guidance),
+// Strength vs. Duration Workout Modes, Set Types, Live Epley e1RM, Double Progression,
 // Custom Meal Composer, Click-to-Rename Saved Foods & Meals, Protein-Density Tags & Day Summary.
 
 import {
@@ -16,6 +16,7 @@ import {
   sumNutrients
 } from './ahar.js';
 import { matchPrimaryMuscleForExercise } from './muscle-data.js';
+import { getPanchangForDate } from './panchang.js';
 
 const LOGS_STORAGE_KEY = 'desi_akhada_daily_logs_v1';
 const PROFILE_KEY = 'desi_akhada_profile_v1';
@@ -366,10 +367,11 @@ export function initLogs({
   let savedThalis = readSavedThalis();
   const todayKey = toDateKey();
   let selectedDate = todayKey;
+  let calFocusDate = todayKey;
   let weekAnchorKey = todayKey;
   let calYear = new Date().getFullYear();
   let calMonth = new Date().getMonth();
-  let calFilter = 'all';
+  let calFilter = 'all'; // 'all' | 'shubh' | 'caution' | 'moon' | 'logged'
   let activeMealSlot = 'Lunch';
   let modalOpen = false;
   let modalDate = todayKey;
@@ -383,6 +385,11 @@ export function initLogs({
     prevWeekBtn: document.getElementById('prevWeekBtn'),
     nextWeekBtn: document.getElementById('nextWeekBtn'),
     weekStrip: document.getElementById('weekStrip'),
+
+    homePanchangPill: document.getElementById('homePanchangPill'),
+    hpRatingTag: document.getElementById('hpRatingTag'),
+    hpTithiTitle: document.getElementById('hpTithiTitle'),
+    hpNakshatraSub: document.getElementById('hpNakshatraSub'),
 
     vyStreakPill: document.getElementById('vyStreakPill'),
     vyTodayKpis: document.getElementById('vyTodayKpis'),
@@ -424,6 +431,17 @@ export function initLogs({
     minOpt.textContent = 'min';
     els.vyUnitSelect.appendChild(minOpt);
   }
+
+  // Click Home Panchang strip -> open Hindu Calendar sheet
+  els.homePanchangPill?.addEventListener('click', () => {
+    calFocusDate = selectedDate;
+    const d = parseDateKey(selectedDate);
+    calYear = d.getFullYear();
+    calMonth = d.getMonth();
+    renderAllCalendars();
+    if (openSheet) openSheet('calendarSheet');
+    else document.getElementById('openCalendarBtn')?.click();
+  });
 
   // ==================== STRENGTH vs DURATION MODE, SET TYPES & LIVE e1RM ====================
   let dpBannerEl = null;
@@ -483,7 +501,6 @@ export function initLogs({
   }
 
   if (els.vyManualForm && !els.vyManualForm.querySelector('#vyPresetStrip')) {
-    // 1. Akhada & Sport Quick Fill presets
     const presetStrip = document.createElement('div');
     presetStrip.id = 'vyPresetStrip';
     presetStrip.className = 'vy-preset-strip';
@@ -524,7 +541,6 @@ export function initLogs({
     }
     els.vyManualForm.prepend(presetStrip);
 
-    // 2. Strength vs Duration mode switch
     const formGrid = els.vyManualForm.querySelector('.log-form-grid');
     if (formGrid) {
       [els.vySetsInput, els.vyRepsInput, els.vyUnitSelect, els.vyWeightInput].forEach((inp) => {
@@ -541,18 +557,14 @@ export function initLogs({
       `;
 
       const exLabel = els.vyExNameInput?.closest('label');
-      if (exLabel) {
-        exLabel.insertAdjacentElement('afterend', modeSwitch);
-      } else {
-        formGrid.prepend(modeSwitch);
-      }
+      if (exLabel) exLabel.insertAdjacentElement('afterend', modeSwitch);
+      else formGrid.prepend(modeSwitch);
 
       modeStrengthBtn = modeSwitch.querySelector('#vyModeStrengthBtn');
       modeDurationBtn = modeSwitch.querySelector('#vyModeDurationBtn');
       modeStrengthBtn.addEventListener('click', () => setQuickLogMetricMode('strength'));
       modeDurationBtn.addEventListener('click', () => setQuickLogMetricMode('duration'));
 
-      // 3. Duration metric inputs
       const durFieldsFrag = document.createElement('template');
       durFieldsFrag.innerHTML = `
         <label class="vy-duration-field" hidden>
@@ -583,7 +595,6 @@ export function initLogs({
       durIntensitySelect = formGrid.querySelector('#vyIntensitySelect');
       durBurnInput = formGrid.querySelector('#vyBurnKcalInput');
 
-      // 4. Set Type Selector (Working / Failure / Warmup / Drop) + Live Epley e1RM
       setMetaBarEl = document.createElement('div');
       setMetaBarEl.id = 'vySetMetaBar';
       setMetaBarEl.className = 'vy-set-meta-bar';
@@ -604,7 +615,6 @@ export function initLogs({
       });
     }
 
-    // 5. Double-Progression Banner & Collapsible Biomechanics Drawer
     dpBannerEl = document.createElement('div');
     dpBannerEl.id = 'vyDoubleProgBanner';
     dpBannerEl.className = 'vy-dp-banner';
@@ -640,7 +650,7 @@ export function initLogs({
   });
   updateE1rmPreview();
 
-  // ==================== CUSTOM MEAL COMPOSER SHEET (SAVE & LOG WITH CUSTOM NAMES) ====================
+  // ==================== CUSTOM MEAL COMPOSER SHEET ====================
   document.getElementById('customMealComposerSheet')?.remove();
   const customMealBackdrop = document.createElement('div');
   customMealBackdrop.className = 'sheet-backdrop';
@@ -703,9 +713,7 @@ export function initLogs({
         </div>
 
         <div class="cm-draft-list" id="cmDraftList"></div>
-
         <div class="cm-summary-bar" id="cmSummaryBar"></div>
-
         <p class="cm-error-msg" id="cmErrorMsg" hidden></p>
 
         <div class="cm-footer-actions">
@@ -931,7 +939,7 @@ export function initLogs({
     aharActionsBar.appendChild(cmBtn);
   }
 
-  // ==================== AHAR THALIS BAR, NUTRITION NOTES & CLICK-TO-RENAME HOOKS ====================
+  // ==================== AHAR THALIS BAR, NUTRITION NOTES & CLICK-TO-RENAME ====================
   let thaliBarEl = document.getElementById('ahQuickThaliBar');
   if (!thaliBarEl && els.ahMealSlotsList) {
     thaliBarEl = document.createElement('div');
@@ -1930,6 +1938,7 @@ export function initLogs({
           openDaySummary(key);
         } else {
           selectedDate = key;
+          calFocusDate = key;
           calYear = d.getFullYear();
           calMonth = d.getMonth();
           onDateChange?.(selectedDate);
@@ -1941,15 +1950,89 @@ export function initLogs({
     }
   }
 
-  // ==================== MONTHLY CALENDAR ====================
+  // ==================== HINDU PANCHANG & MONTHLY CALENDAR ====================
+  function formatMiniTithi(p) {
+    if (p.isPurnima) return 'Purnima';
+    if (p.isAmavasya) return 'Amavasya';
+    if (p.isEkadashi) return 'Ekadashi';
+    const px = p.paksha === 'Shukla' ? 'Sh.' : 'Kr.';
+    const shortName = p.tithiName.length > 7 ? `${p.tithiName.slice(0, 6)}.` : p.tithiName;
+    return `${px} ${shortName}`;
+  }
+
+  function renderPanchangInspectorHtml(dateKey) {
+    const p = getPanchangForDate(dateKey);
+    const day = getDay(dateKey);
+    const moonIcon = p.isPurnima ? '🌕 ' : p.isAmavasya ? '🌑 ' : p.isEkadashi ? '✦ ' : '';
+    const ratingClass = p.rating === 'shubh' ? 'shubh' : p.rating === 'caution' ? 'caution' : '';
+    const tagsHtml = p.tags.length
+      ? `<div class="pi-tags-row">${p.tags.map((t) => `<span class="pi-tag">${escapeHtml(t)}</span>`).join('')}</div>`
+      : '';
+
+    return `
+      <div class="pi-head">
+        <div>
+          <h4 class="pi-date-title">${dateKey === todayKey ? 'Today • ' : ''}${escapeHtml(formatReadableDate(dateKey))}</h4>
+          <span class="pi-vara-sub">${escapeHtml(p.varaName)} • ${escapeHtml(p.paksha)} Paksha</span>
+        </div>
+        <span class="pi-rating-pill ${ratingClass}">${escapeHtml(p.ratingLabel)}</span>
+      </div>
+
+      ${tagsHtml}
+
+      <div class="pi-meta-grid">
+        <div class="pi-meta-box">
+          <span>Tithi</span>
+          <strong>${moonIcon}${escapeHtml(p.fullTithi)}</strong>
+        </div>
+        <div class="pi-meta-box">
+          <span>Nakshatra</span>
+          <strong>${escapeHtml(p.nakshatra)}</strong>
+        </div>
+        <div class="pi-meta-box">
+          <span>Moon Phase</span>
+          <strong>${p.illuminationPct}% Lit</strong>
+        </div>
+        <div class="pi-meta-box">
+          <span>Your Logs</span>
+          <strong>${day.workouts.length} Vy • ${day.foods.length} Ah</strong>
+        </div>
+      </div>
+
+      <p class="pi-reason">${escapeHtml(p.ratingReason)}</p>
+
+      <div class="pi-guide-box">
+        <h4>Vyayam (Training Guidance)</h4>
+        <p>${escapeHtml(p.vyayamTip)}</p>
+      </div>
+
+      <div class="pi-guide-box">
+        <h4>Ahar (Food &amp; Fasting Guidance)</h4>
+        <p>${escapeHtml(p.aharTip)}</p>
+      </div>
+
+      <div class="pi-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-pi-select="${dateKey}">Jump to Date</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-pi-summary="${dateKey}">Day Summary</button>
+      </div>
+    `;
+  }
+
   function renderCalendar(hostEl, slideDir = '') {
     const firstDay = new Date(calYear, calMonth, 1).getDay();
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-    const todayDate = parseDateKey(todayKey);
 
     let loggedCount = 0;
-    let unloggedCount = 0;
+    let shubhCount = 0;
+    let purnimaDay = null;
+    let amavasyaDay = null;
     const cellsHtml = [];
+
+    // Ensure calFocusDate belongs to the displayed month or stays valid
+    const focusPrefix = `${calYear}-${pad2(calMonth + 1)}-`;
+    if (!calFocusDate || !calFocusDate.startsWith(focusPrefix)) {
+      calFocusDate = todayKey.startsWith(focusPrefix) ? todayKey : `${focusPrefix}01`;
+    }
 
     for (let i = 0; i < firstDay; i++) {
       cellsHtml.push('<span class="cal-spacer"></span>');
@@ -1961,70 +2044,139 @@ export function initLogs({
       const hasVy = entry.workouts.length > 0;
       const hasAh = entry.foods.length > 0;
       const isLogged = hasVy || hasAh;
-      const cellDate = new Date(calYear, calMonth, d);
-      const isFuture = cellDate > todayDate;
+      const p = getPanchangForDate(key);
 
       if (isLogged) loggedCount += 1;
-      else if (!isFuture) unloggedCount += 1;
+      if (p.rating === 'shubh') shubhCount += 1;
+      if (p.isPurnima) purnimaDay = d;
+      if (p.isAmavasya) amavasyaDay = d;
 
-      const classes = ['cal-day'];
+      const classes = ['cal-day', 'panchang-day'];
       if (key === todayKey) classes.push('is-today');
-      if (key === selectedDate) classes.push('is-selected');
-      if (hasVy && hasAh) classes.push('state-both');
-      else if (hasVy) classes.push('state-vyayam');
-      else if (hasAh) classes.push('state-ahar');
-      else classes.push(isFuture ? 'state-future' : 'state-unlogged');
+      if (key === calFocusDate) classes.push('is-selected');
+      if (p.isPurnima) classes.push('is-purnima');
+      else if (p.isAmavasya) classes.push('is-amavasya');
+      else if (p.rating === 'shubh') classes.push('is-shubh');
+      else if (p.rating === 'caution') classes.push('is-caution');
 
+      const isMoonOrVrat = p.isPurnima || p.isAmavasya || p.isEkadashi || p.isPradosh;
+      if (calFilter === 'shubh' && p.rating !== 'shubh') classes.push('is-dimmed');
+      if (calFilter === 'caution' && p.rating !== 'caution') classes.push('is-dimmed');
+      if (calFilter === 'moon' && !isMoonOrVrat) classes.push('is-dimmed');
       if (calFilter === 'logged' && !isLogged) classes.push('is-dimmed');
-      if (calFilter === 'unlogged' && (isLogged || isFuture)) classes.push('is-dimmed');
+
+      const moonBadge = p.isPurnima
+        ? '<span class="cal-moon-badge" title="Purnima (Full Moon)">🌕</span>'
+        : p.isAmavasya
+          ? '<span class="cal-moon-badge" title="Amavasya (New Moon)">🌑</span>'
+          : p.isEkadashi
+            ? '<span class="cal-moon-badge" title="Ekadashi">✦</span>'
+            : '';
+
+      const ratePip =
+        p.rating === 'shubh'
+          ? '<i class="cal-rate-pip shubh" title="Shubh (Auspicious)"></i>'
+          : p.rating === 'caution'
+            ? '<i class="cal-rate-pip caution" title="Caution / Rest"></i>'
+            : '';
+
+      const titleAttr = `${formatReadableDate(key)} • ${p.fullTithi} (${p.nakshatra}) • ${p.ratingLabel}`;
 
       cellsHtml.push(`
-        <button type="button" class="${classes.join(' ')}" data-cal-date="${key}" title="${formatReadableDate(key)}">
-          <span class="cal-num">${d}</span>
-          <span class="cal-dots">
-            ${hasVy ? '<i class="dot-vy"></i>' : ''}
-            ${hasAh ? '<i class="dot-ah"></i>' : ''}
-          </span>
+        <button type="button" class="${classes.join(' ')}" data-cal-date="${key}" title="${escapeHtml(titleAttr)}">
+          <div class="cal-day-top">
+            <span class="cal-num">${d}</span>
+            ${moonBadge}
+          </div>
+          <span class="cal-tithi-mini">${escapeHtml(formatMiniTithi(p))}</span>
+          <div class="cal-day-foot">
+            <span class="cal-dots">
+              ${hasVy ? '<i class="dot-vy"></i>' : ''}
+              ${hasAh ? '<i class="dot-ah"></i>' : ''}
+            </span>
+            ${ratePip}
+          </div>
         </button>
       `);
     }
 
     const streak = computeStreak();
+    const shortMonth = MONTHS[calMonth].slice(0, 3);
     hostEl.innerHTML = `
-      <div class="cal-header">
-        <div>
-          <h3>${MONTHS[calMonth]} ${calYear}</h3>
+      <div class="panchang-layout">
+        <div class="panchang-cal-side">
+          <div class="cal-header">
+            <div>
+              <h3>${MONTHS[calMonth]} ${calYear}</h3>
+            </div>
+            <div class="cal-nav-btns">
+              <button type="button" class="step-btn" data-cal-prev aria-label="Previous Month">‹</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-cal-today>Today</button>
+              <button type="button" class="step-btn" data-cal-next aria-label="Next Month">›</button>
+            </div>
+          </div>
+
+          <div class="cal-stats-bar">
+            <span><strong>${shubhCount}</strong> Shubh</span>
+            <span>🌕 <strong>${purnimaDay ? `${shortMonth} ${purnimaDay}` : '—'}</strong></span>
+            <span>🌑 <strong>${amavasyaDay ? `${shortMonth} ${amavasyaDay}` : '—'}</strong></span>
+            <span><strong>${loggedCount}</strong> Logged</span>
+            <span><strong>${streak}d</strong> Streak</span>
+          </div>
+
+          <div class="cal-filter-row">
+            <button type="button" class="gram-chip ${calFilter === 'all' ? 'active' : ''}" data-cal-filter="all">All Days</button>
+            <button type="button" class="gram-chip ${calFilter === 'shubh' ? 'active' : ''}" data-cal-filter="shubh">Shubh (Good)</button>
+            <button type="button" class="gram-chip ${calFilter === 'caution' ? 'active' : ''}" data-cal-filter="caution">Caution / Rest</button>
+            <button type="button" class="gram-chip ${calFilter === 'moon' ? 'active' : ''}" data-cal-filter="moon">Moon &amp; Vrat</button>
+            <button type="button" class="gram-chip ${calFilter === 'logged' ? 'active' : ''}" data-cal-filter="logged">Logged</button>
+          </div>
+
+          <div class="cal-weekdays">${WEEKDAYS.map((w) => `<span>${w}</span>`).join('')}</div>
+          <div class="cal-grid ${slideDir ? `cal-slide-${slideDir}` : ''}">${cellsHtml.join('')}</div>
+
+          <div class="cal-legend">
+            <span>🌕 Purnima</span>
+            <span>🌑 Amavasya</span>
+            <span>✦ Ekadashi</span>
+            <span><i class="dot-shubh"></i> Shubh</span>
+            <span><i class="dot-caution"></i> Caution / Rest</span>
+            <span><i class="dot-vy"></i> Vyayam</span>
+            <span><i class="dot-ah"></i> Ahar</span>
+          </div>
         </div>
-        <div class="cal-nav-btns">
-          <button type="button" class="step-btn" data-cal-prev aria-label="Previous Month">‹</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-cal-today>Today</button>
-          <button type="button" class="step-btn" data-cal-next aria-label="Next Month">›</button>
-        </div>
-      </div>
 
-      <div class="cal-stats-bar">
-        <span><strong>${loggedCount}</strong> Logged</span>
-        <span><strong>${unloggedCount}</strong> Unlogged</span>
-        <span><strong>${streak}d</strong> Streak</span>
+        <aside class="panchang-inspector" data-panchang-inspector>
+          ${renderPanchangInspectorHtml(calFocusDate)}
+        </aside>
       </div>
-
-      <div class="cal-filter-row">
-        <button type="button" class="gram-chip ${calFilter === 'all' ? 'active' : ''}" data-cal-filter="all">All Days</button>
-        <button type="button" class="gram-chip ${calFilter === 'logged' ? 'active' : ''}" data-cal-filter="logged">Logged</button>
-        <button type="button" class="gram-chip ${calFilter === 'unlogged' ? 'active' : ''}" data-cal-filter="unlogged">Unlogged</button>
-      </div>
-
-      <div class="cal-weekdays">${WEEKDAYS.map((w) => `<span>${w}</span>`).join('')}</div>
-      <div class="cal-grid ${slideDir ? `cal-slide-${slideDir}` : ''}">${cellsHtml.join('')}</div>
-
-      <div class="cal-legend">
-        <span><i class="dot-vy"></i> Vyayam</span>
-        <span><i class="dot-ah"></i> Ahar</span>
-        <span><i class="dot-both"></i> Both</span>
-        <span><i class="dot-none"></i> Unlogged</span>
-      </div>
-      <p class="cal-hint">Tap any date to inspect its bifurcated Vyayam &amp; Ahar summary.</p>
     `;
+
+    const bindInspectorActions = () => {
+      const insp = hostEl.querySelector('[data-panchang-inspector]');
+      if (!insp) return;
+      insp.querySelector('[data-pi-select]')?.addEventListener('click', (e) => {
+        const dk = e.currentTarget.dataset.piSelect;
+        selectedDate = dk;
+        calFocusDate = dk;
+        weekAnchorKey = dk;
+        onDateChange?.(selectedDate);
+        syncAllViews();
+        closeSheet?.('calendarSheet');
+      });
+      insp.querySelector('[data-pi-summary]')?.addEventListener('click', (e) => {
+        const dk = e.currentTarget.dataset.piSummary;
+        selectedDate = dk;
+        calFocusDate = dk;
+        weekAnchorKey = dk;
+        onDateChange?.(selectedDate);
+        syncAllViews();
+        closeSheet?.('calendarSheet');
+        openDaySummary(dk);
+      });
+    };
+
+    bindInspectorActions();
 
     hostEl.querySelector('[data-cal-prev]').addEventListener('click', () => {
       calMonth -= 1;
@@ -2049,6 +2201,7 @@ export function initLogs({
       calYear = now.getFullYear();
       calMonth = now.getMonth();
       selectedDate = todayKey;
+      calFocusDate = todayKey;
       weekAnchorKey = todayKey;
       onDateChange?.(selectedDate);
       syncAllViews();
@@ -2063,12 +2216,16 @@ export function initLogs({
 
     hostEl.querySelectorAll('[data-cal-date]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectedDate = btn.dataset.calDate;
-        weekAnchorKey = selectedDate;
-        onDateChange?.(selectedDate);
-        syncAllViews();
-        closeSheet?.('calendarSheet');
-        openDaySummary(selectedDate);
+        const dk = btn.dataset.calDate;
+        calFocusDate = dk;
+        hostEl.querySelectorAll('[data-cal-date]').forEach((b) => {
+          b.classList.toggle('is-selected', b.dataset.calDate === dk);
+        });
+        const insp = hostEl.querySelector('[data-panchang-inspector]');
+        if (insp) {
+          insp.innerHTML = renderPanchangInspectorHtml(dk);
+          bindInspectorActions();
+        }
       });
     });
   }
@@ -2085,15 +2242,14 @@ export function initLogs({
     const day = getDay(modalDate);
     const hasVy = day.workouts.length > 0;
     const hasAh = day.foods.length > 0;
+    const p = getPanchangForDate(modalDate);
 
     modalBackdrop.querySelector('#sumDateHeading').textContent =
       modalDate === todayKey ? `Today • ${formatReadableDate(modalDate)}` : formatReadableDate(modalDate);
 
     const badge = modalBackdrop.querySelector('#sumStatusBadge');
-    if (hasVy && hasAh) badge.textContent = 'Vyayam + Ahar Logged';
-    else if (hasVy) badge.textContent = 'Vyayam Logged Only';
-    else if (hasAh) badge.textContent = 'Ahar Logged Only';
-    else badge.textContent = 'Unlogged Day';
+    const logState = hasVy && hasAh ? 'Vyayam + Ahar' : hasVy ? 'Vyayam Only' : hasAh ? 'Ahar Only' : 'Unlogged';
+    badge.textContent = `${logState} • ${p.fullTithi} (${p.ratingLabel})`;
 
     modalBackdrop.querySelector('#sumVyKpis').innerHTML = renderWorkoutKpisHtml(day.workouts);
     renderWorkoutEntries(modalBackdrop.querySelector('#sumVyList'), modalDate, day.workouts);
@@ -2134,6 +2290,19 @@ export function initLogs({
     document.body.classList.remove('summary-open');
   }
 
+  // ==================== HOME PANCHANG STRIP SYNC ====================
+  function syncHomePanchangStrip() {
+    if (!els.homePanchangPill) return;
+    const p = getPanchangForDate(selectedDate);
+    els.homePanchangPill.classList.toggle('is-shubh', p.rating === 'shubh');
+    els.homePanchangPill.classList.toggle('is-caution', p.rating === 'caution');
+
+    const icon = p.isPurnima ? ' 🌕' : p.isAmavasya ? ' 🌑' : p.isEkadashi ? ' ✦' : '';
+    if (els.hpRatingTag) els.hpRatingTag.textContent = `Panchang • ${p.ratingLabel}${icon}`;
+    if (els.hpTithiTitle) els.hpTithiTitle.textContent = `${p.fullTithi} • ${p.varaName}`;
+    if (els.hpNakshatraSub) els.hpNakshatraSub.textContent = `${p.nakshatra} Nakshatra • ${p.illuminationPct}% Moon`;
+  }
+
   // ==================== MASTER SYNC ====================
   function syncAllViews() {
     const day = getDay(selectedDate);
@@ -2143,11 +2312,13 @@ export function initLogs({
     const streak = computeStreak();
 
     if (els.todayDateSub) {
-      els.todayDateSub.textContent = isToday ? `Today • ${readable}` : `Viewing • ${readable}`;
+      els.todayDateSub.textContent = isToday ? `Today • ${shortLbl}` : readable;
     }
     if (els.jumpTodayBtn) {
       els.jumpTodayBtn.hidden = isToday;
     }
+
+    syncHomePanchangStrip();
 
     if (els.vyStreakPill) els.vyStreakPill.textContent = `${streak}d Streak`;
     if (els.vyTodayKpis) els.vyTodayKpis.innerHTML = renderWorkoutKpisHtml(day.workouts);
@@ -2196,6 +2367,7 @@ export function initLogs({
 
   els.jumpTodayBtn?.addEventListener('click', () => {
     selectedDate = todayKey;
+    calFocusDate = todayKey;
     weekAnchorKey = todayKey;
     const now = new Date();
     calYear = now.getFullYear();
@@ -2447,6 +2619,7 @@ export function initLogs({
   modalBackdrop.querySelector('#sumPrevDayBtn').addEventListener('click', () => {
     modalDate = shiftDateKey(modalDate, -1);
     selectedDate = modalDate;
+    calFocusDate = modalDate;
     weekAnchorKey = modalDate;
     const d = parseDateKey(modalDate);
     calYear = d.getFullYear();
@@ -2458,6 +2631,7 @@ export function initLogs({
   modalBackdrop.querySelector('#sumNextDayBtn').addEventListener('click', () => {
     modalDate = shiftDateKey(modalDate, 1);
     selectedDate = modalDate;
+    calFocusDate = modalDate;
     weekAnchorKey = modalDate;
     const d = parseDateKey(modalDate);
     calYear = d.getFullYear();
@@ -2468,6 +2642,7 @@ export function initLogs({
 
   modalBackdrop.querySelector('#sumLogWorkoutBtn').addEventListener('click', () => {
     selectedDate = modalDate;
+    calFocusDate = modalDate;
     weekAnchorKey = modalDate;
     onDateChange?.(selectedDate);
     closeDaySummary();
@@ -2482,6 +2657,7 @@ export function initLogs({
 
   modalBackdrop.querySelector('#sumLogFoodBtn').addEventListener('click', () => {
     selectedDate = modalDate;
+    calFocusDate = modalDate;
     weekAnchorKey = modalDate;
     onDateChange?.(selectedDate);
     closeDaySummary();

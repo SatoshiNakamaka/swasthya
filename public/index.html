@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3ede3" id="metaThemeColor" />
+  <meta name="theme-color" content="#f4efe6" id="metaThemeColor" />
   <title>Swasthya — Vyayam &amp; Ahar</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -105,7 +105,7 @@
       <div class="auth-showcase">
         <span class="kicker-quiet">स्वास्थ्य • Vyayam &amp; Ahar</span>
         <h1 class="auth-hero-title">Empirical Indian<br/>Training &amp; Nutrition.</h1>
-        <p class="auth-hero-sub">Built for lifters and athletes who track real home-cooked portions, progressive overload, and weekly muscle recovery without bloat.</p>
+        <p class="auth-hero-sub">Built for lifters and athletes who track real home-cooked portions, progressive overload, and Sanatan rhythm without bloat.</p>
 
         <div class="auth-infographics">
           <article class="auth-info-tile">
@@ -123,18 +123,18 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13a8 8 0 0 0 16 0H4Z"/><path d="M8 9c0-2 1-3 2-4M14 9c0-2 1-3 2-4"/></svg>
             </div>
             <div>
-              <strong>IFCT 2017 + Tadka Precision</strong>
-              <small>Roti, katori &amp; mudde portions, protein density scores, and 1-tap Regular Thalis.</small>
+              <strong>IFCT 2017 + Regular Thalis</strong>
+              <small>Roti, katori &amp; mudde portions, protein density scores, and 1-tap custom meals.</small>
             </div>
           </article>
 
           <article class="auth-info-tile">
             <div class="auth-info-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a7 7 0 0 0 0 18 9 9 0 0 1 0-18Z"/></svg>
             </div>
             <div>
-              <strong>Double Progression &amp; Sadhana Graphs</strong>
-              <small>Auto-prefilled sessions, Akhada conditioning, e1RM PRs, and cloud D1 sync.</small>
+              <strong>Sanatan Panchang &amp; Sadhana</strong>
+              <small>Purnima, Amavasya, Ekadashi, and Shubh day cues aligned with training &amp; Ahar.</small>
             </div>
           </article>
         </div>
@@ -203,10 +203,10 @@
     <div class="bg-grain"></div>
   </div>
 
-  <!-- ==================== DESKTOP APP SHELL (FIXED LEFT RAIL + MAIN WORKSPACE) ==================== -->
+  <!-- ==================== MINIMAL SYMMETRIC APP SHELL ==================== -->
   <div class="app-shell" id="appShell">
 
-    <!-- LEFT NAVIGATION RAIL -->
+    <!-- SLIM 5-ITEM LEFT NAVIGATION RAIL -->
     <aside class="app-rail" id="appRail" aria-label="Workspace Navigation">
       <div class="rail-top">
         <a href="#top" class="brand rail-brand" id="brandHome">
@@ -218,7 +218,6 @@
         </a>
       </div>
 
-      <!-- Primary Realms (keeps .realm-switch & exact IDs for app.js + ux-motion.js) -->
       <div class="rail-section">
         <span class="rail-group-label">Realms</span>
         <nav class="realm-switch realm-switch-3 rail-nav-list" role="tablist" aria-label="Primary Navigation">
@@ -238,34 +237,20 @@
         </nav>
       </div>
 
-      <!-- Secondary Workspace Tools (moved out of cluttered header) -->
       <div class="rail-section">
-        <span class="rail-group-label">Insights &amp; Tools</span>
+        <span class="rail-group-label">Sadhana</span>
         <div class="rail-nav-list">
-          <button type="button" class="rail-nav-item" id="openAnalyticsBtn" aria-label="Open Analytics & Graphs">
+          <button type="button" class="rail-nav-item" id="openAnalyticsBtn" aria-label="Open Progress Graphs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M16 7h5v5"/></svg>
             <span data-i18n="btnGraphs">Graphs</span>
           </button>
-          <button type="button" class="rail-nav-item" id="openDaySummaryBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-            <span data-i18n="btnSummary">Summary</span>
-          </button>
-          <button type="button" class="rail-nav-item" id="openCalendarBtn" aria-label="Open Monthly Calendar">
+          <button type="button" class="rail-nav-item" id="openCalendarBtn" aria-label="Open Panchang & Month Calendar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
-            <span data-i18n="btnMonth">Calendar</span>
-          </button>
-          <button type="button" class="rail-nav-item" id="openHealthSyncBtn" aria-label="Open Health & Wearables Sync">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6a5.5 5.5 0 0 0-7.8 0L12 5.2l-.6-.6a5.5 5.5 0 0 0-7.8 7.8l.6.6L12 20.8l7.8-7.8.6-.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-            <span data-i18n="btnHealth">Health Sync</span>
-          </button>
-          <button type="button" class="rail-nav-item" id="openRestTimerBtn" aria-label="Open Rest Timer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
-            <span>Rest Timer</span>
+            <span data-i18n="btnMonth">Panchang</span>
           </button>
         </div>
       </div>
 
-      <!-- Bottom Rail: Account, Menu & Theme Switcher -->
       <div class="rail-footer">
         <div class="rail-account-row topbar-controls">
           <button type="button" class="greeting-avatar-btn" id="greetingAvatarBtn" aria-label="Open Workspace Menu" title="Database &amp; Menu">
@@ -291,17 +276,17 @@
     <!-- MAIN CONTENT COLUMN -->
     <div class="app-main-col" id="top">
 
-      <!-- SINGLE ULTRA-CLEAN TOP UTILITY BAR (Replaces Double Stacked Header) -->
+      <!-- SINGLE BALANCED TOPBAR -->
       <header class="app-topbar today-header" aria-label="Workspace Controls">
         <div class="app-topbar-inner">
-          <div class="topbar-left-group">
-            <h1 class="today-greeting">
-              <span data-i18n="greetingPrefix">Namaste,</span>
-              <button type="button" class="greeting-name-btn" id="greetingProfileTrigger" title="Click to open your Profile &amp; Targets">
-                <span class="accent-text" id="greetingName">Sadhak</span>
-              </button>
-            </h1>
+          <h1 class="today-greeting">
+            <span data-i18n="greetingPrefix">Namaste,</span>
+            <button type="button" class="greeting-name-btn" id="greetingProfileTrigger" title="Click to open your Profile &amp; Targets">
+              <span class="accent-text" id="greetingName">Sadhak</span>
+            </button>
+          </h1>
 
+          <div class="topbar-center-group">
             <div class="date-stepper-pill">
               <button type="button" class="date-step-arrow" id="quickDatePrevBtn" aria-label="Previous day" title="Previous day">‹</button>
               <button type="button" class="date-toggle-pill" id="toggleWeekStripBtn" aria-expanded="false" aria-controls="weekStripWrap">
@@ -310,15 +295,12 @@
               </button>
               <button type="button" class="date-step-arrow" id="quickDateNextBtn" aria-label="Next day" title="Next day">›</button>
             </div>
-
             <button type="button" class="btn btn-ghost btn-sm" id="jumpTodayBtn" hidden>Today</button>
           </div>
 
           <div class="topbar-right-group">
-            <button type="button" class="cmd-trigger-btn" id="openCmdPaletteBtn" aria-label="Quick Actions and Search (Ctrl+K)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <span>Quick Log or Jump...</span>
-              <kbd>Ctrl K</kbd>
+            <button type="button" class="topbar-summary-btn" id="openDaySummaryBtn">
+              <span data-i18n="btnSummary">Day Summary</span>
             </button>
           </div>
         </div>
@@ -332,17 +314,17 @@
         </div>
       </header>
 
-      <!-- ==================== VIEW 0: HOME (CALM 4-CARD BENTO + SEAMLESS 3D HERO) ==================== -->
+      <!-- ==================== VIEW 0: HOME (SYMMETRIC 2+2 BENTO + FRAMELESS 3D HERO) ==================== -->
       <main id="homeView" class="realm-view active-view">
         <section class="home-shell app-canvas">
           <div class="home-grid home-cockpit">
 
-            <!-- LEFT RAIL: 2 Airy Cards (Unified Fuel/Pulse + Weekly Rhythm) -->
+            <!-- LEFT RAIL (2 Symmetric Cards) -->
             <aside class="home-rail home-rail-left">
               <div class="bento-card home-fuel-card">
                 <div class="bento-card-head">
                   <div>
-                    <span class="kicker-quiet">Daily Fuel</span>
+                    <span class="kicker-quiet">Daily Balance</span>
                     <h2 class="bento-title" data-i18n="homeRingsTitle">Today at a Glance</h2>
                   </div>
                   <span class="streak-pill" id="homeStreakMirror">0d Streak</span>
@@ -386,7 +368,6 @@
                   </div>
                 </div>
 
-                <!-- Unified Discipline Strip (No duplicate second card) -->
                 <div class="fuel-metrics-strip">
                   <div class="pulse-item">
                     <strong id="homeSetsCount">0</strong>
@@ -400,28 +381,19 @@
                   <div class="pulse-divider"></div>
                   <div class="pulse-item">
                     <strong id="homeKcalLeft">0</strong>
-                    <span>kcal Left</span>
+                    <span>Left</span>
                   </div>
                 </div>
 
-                <!-- Compact Biometric Row: Synced Steps + 1-Tap Weigh-In -->
-                <div class="fuel-bio-row">
-                  <button type="button" class="bio-chip-btn" id="homeHealthTileBtn" title="Sync steps from Apple Health or Google Fit">
-                    <span>Steps</span>
-                    <strong id="homeStepsVal">—</strong>
-                  </button>
-                  <button type="button" class="bio-chip-btn" id="homeQuickWeightBtn" title="Log today's morning weight">
-                    <span>Weight</span>
+                <div class="bento-card-foot bento-foot-split">
+                  <button type="button" class="weight-pill-btn" id="homeQuickWeightBtn" title="Log today's morning weight">
+                    <span>Weight:</span>
                     <strong id="homeLatestWeightVal">Log kg</strong>
                   </button>
-                </div>
-
-                <div class="bento-card-foot">
                   <button type="button" class="text-action-btn" id="homeOpenAharBtn">View Ahar ›</button>
                 </div>
               </div>
 
-              <!-- Card 2: Compact 7-Day Sadhana Consistency -->
               <div class="bento-card home-sadhana-card" id="homeWeekConsistencyCard">
                 <div class="bento-card-head" style="margin-bottom:10px;">
                   <div>
@@ -476,12 +448,14 @@
               </div>
             </div>
 
-            <!-- RIGHT RAIL: 2 Airy Cards (Coach Signal + Compact Quick Bar, and Shareera Focus) -->
+            <!-- RIGHT RAIL (2 Symmetric Cards) -->
             <aside class="home-rail home-rail-right">
-              <div class="bento-card home-command-card">
-                <div class="coach-signal-box" id="homeCoachInsight">
-                  <span class="coach-signal-tag" id="homeCoachTag">Next Action</span>
-                  <p class="coach-signal-text" id="homeCoachText">Log your first meal or workout today to calibrate live targets.</p>
+              <div class="bento-card home-actions-card">
+                <div class="bento-card-head" style="margin-bottom:12px;">
+                  <div>
+                    <span class="kicker-quiet">Quick Log</span>
+                    <h2 class="bento-title" data-i18n="homeQuickTitle">Log in One Tap</h2>
+                  </div>
                 </div>
 
                 <div class="quick-pill-bar">
@@ -498,6 +472,16 @@
                     <small id="homeWaterQuickSub">Add Jal</small>
                   </button>
                 </div>
+
+                <!-- Today's Sanatan Panchang Strip (Click opens full Hindu Month Calendar) -->
+                <button type="button" class="home-panchang-strip" id="homePanchangPill" title="Open Hindu Panchang Month Calendar">
+                  <div class="hp-left">
+                    <span class="hp-kicker" id="hpRatingTag">Panchang</span>
+                    <strong id="hpTithiTitle">Loading Tithi...</strong>
+                    <small id="hpNakshatraSub">Nakshatra • Tap for month calendar</small>
+                  </div>
+                  <span class="hp-arrow" aria-hidden="true">›</span>
+                </button>
               </div>
 
               <div class="bento-card home-focus-card" id="homeShareeraFocusCard">
@@ -517,7 +501,7 @@
                 </div>
 
                 <div class="focus-card-foot">
-                  <button type="button" class="text-action-btn" id="homeOpenGraphsLink">Open Sadhana &amp; Bala Graphs ›</button>
+                  <button type="button" class="text-action-btn" id="homeOpenGraphsLink">Open Progress Graphs ›</button>
                 </div>
               </div>
             </aside>
@@ -525,7 +509,7 @@
         </section>
       </main>
 
-      <!-- ==================== VIEW 1: VYAYAM (2-COLUMN WORKSPACE + PERSONAL RECORDS) ==================== -->
+      <!-- ==================== VIEW 1: VYAYAM (CLEAN 2-COLUMN WORKSPACE) ==================== -->
       <main id="vyayamView" class="realm-view" hidden>
         <section class="dash-section vyayam-desktop-grid app-canvas">
           <div class="vyayam-col-left">
@@ -563,17 +547,6 @@
               </div>
               <div class="saved-routines-strip" id="vySavedRoutinesRow"></div>
             </div>
-
-            <!-- Auto-Calculated Personal Records & Estimated 1RM (populated by workspace-pro.js) -->
-            <div class="today-card vy-pr-card" id="vyPrCard">
-              <div class="dash-sub-head" style="margin-bottom:10px;">
-                <div>
-                  <span class="kicker-quiet">Strength Milestones</span>
-                  <h3 style="margin:0;">Personal Records &amp; Est. 1RM</h3>
-                </div>
-              </div>
-              <div class="vy-pr-list" id="vyPrList"></div>
-            </div>
           </div>
 
           <div class="today-card feed-card vyayam-col-right">
@@ -585,7 +558,7 @@
         </section>
       </main>
 
-      <!-- ==================== VIEW 2: AHAR (2-COLUMN WORKSPACE + 2x2 MEALS) ==================== -->
+      <!-- ==================== VIEW 2: AHAR (CLEAN 2-COLUMN WORKSPACE) ==================== -->
       <main id="aharView" class="realm-view" hidden>
         <section class="dash-section ahar-desktop-grid app-canvas">
           <div class="today-card ahar-status-card">
@@ -612,7 +585,7 @@
             <div class="today-actions">
               <button type="button" class="btn btn-primary" id="openFoodExplorerBtn">+ Log Food</button>
               <button type="button" class="btn btn-ghost" id="openMealBuilderBtn">Meal Builder</button>
-              <button type="button" class="btn btn-haldi mobile-scanner-btn" id="openFoodScannerBtn">Scan Plate AI</button>
+              <button type="button" class="btn btn-haldi" id="openFoodScannerBtn" hidden>Scan Plate AI</button>
             </div>
           </div>
 
@@ -626,7 +599,7 @@
         </section>
       </main>
 
-      <!-- ==================== CLEAN SITE FOOTER ==================== -->
+      <!-- ==================== CLEAN MINIMAL SITE FOOTER ==================== -->
       <footer class="site-footer" role="contentinfo">
         <div class="app-canvas site-footer-inner">
           <div class="footer-brand-col">
@@ -635,13 +608,12 @@
               <strong>Swasthya</strong>
               <span class="footer-sanskrit">स्वास्थ्य</span>
             </div>
-            <p class="footer-tagline">Empirical Indian training, Akhada conditioning &amp; IFCT nutrition tracker.</p>
+            <p class="footer-tagline">Indian training, IFCT nutrition &amp; Sanatan Panchang.</p>
           </div>
 
           <nav class="footer-links" aria-label="Footer Links">
             <button type="button" class="footer-link-btn" id="footerAboutBtn" data-i18n="footerAbout">About</button>
             <button type="button" class="footer-link-btn" id="footerPrivacyBtn" data-i18n="footerPrivacy">Privacy &amp; Data</button>
-            <button type="button" class="footer-link-btn" id="footerHealthBtn" data-i18n="footerHealth">Health Sync</button>
             <button type="button" class="footer-link-btn" id="footerProfileBtn" data-i18n="footerProfile">Profile</button>
           </nav>
 
@@ -654,7 +626,6 @@
                 <option value="kn">ಕನ್ನಡ (Kannada)</option>
               </select>
             </label>
-            <span class="footer-copy">Local-first • IFCT 2017</span>
           </div>
         </div>
       </footer>
@@ -913,112 +884,24 @@
     </div>
   </div>
 
-  <!-- ==================== FOCUS SHEET 5: AI FOOD SCANNER ==================== -->
-  <div class="sheet-backdrop" id="foodScannerSheet" aria-hidden="true">
+  <!-- ==================== FOCUS SHEET 5: HIDDEN SCANNER HOOK (COMPATIBILITY) ==================== -->
+  <div class="sheet-backdrop" id="foodScannerSheet" aria-hidden="true" hidden>
     <div class="focus-sheet sheet-wide" role="dialog" aria-modal="true" aria-label="AI Plate Scanner">
-      <div class="sheet-grab" aria-hidden="true"></div>
       <div class="sheet-head">
-        <div>
-          <span class="angle-badge">Vision AI + 2s 3D Hover</span>
-          <h2 class="sheet-title">Scan Plate AI</h2>
-        </div>
-        <div class="sheet-head-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="toggleKeyBarBtn">API Key</button>
-          <button type="button" class="sb-close-btn" data-close-sheet aria-label="Close Scanner">✕</button>
-        </div>
+        <button type="button" id="toggleKeyBarBtn" hidden></button>
+        <button type="button" class="sb-close-btn" data-close-sheet aria-label="Close">✕</button>
       </div>
-
       <div class="sheet-body">
-        <div class="api-key-bar" id="apiKeyBar">
-          <div class="api-key-info">
-            <strong>Gemini Vision Key</strong>
-            <small class="muted">Saved only in your browser. Free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</small>
-          </div>
-          <div class="api-key-controls">
-            <input type="password" id="geminiKeyInput" class="search-input api-key-input" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" />
-            <button type="button" id="saveGeminiKeyBtn" class="btn btn-primary btn-sm">Save Key</button>
-          </div>
-        </div>
-
-        <div class="scanner-toolbar">
-          <button type="button" id="startFoodCamBtn" class="btn btn-primary">Open Camera</button>
-          <button type="button" id="snapFoodBtn" class="btn btn-primary" hidden>Snap Photo</button>
-          <button type="button" id="hoverScanBtn" class="btn btn-haldi" hidden>3D Hover (~2s)</button>
-          <button type="button" id="stopFoodCamBtn" class="btn btn-danger" hidden>Close Camera</button>
-          <label class="btn btn-ghost upload-food-label">
-            <span>Upload Photo</span>
-            <input type="file" id="uploadFoodInput" accept="image/*" hidden />
-          </label>
-        </div>
-
-        <div class="camera-stage food-camera-stage" id="foodCameraStage">
-          <video id="foodWebcam" autoplay playsinline muted></video>
-          <img id="foodPreviewImg" alt="Captured meal preview" hidden />
-
-          <div class="stage-overlay" id="foodIdleOverlay">
-            <div class="idle-card">
-              <p>Point at your thali or bowl—click <strong>Open Camera</strong> or <strong>Upload Photo</strong>.</p>
-              <small>Use 3D Hover (~2s) for deep bowls and piled dishes.</small>
-            </div>
-          </div>
-
-          <div class="stage-overlay hover-hud-overlay" id="hoverHudOverlay" hidden>
-            <div class="hover-ring-box">
-              <svg class="hover-ring-svg" viewBox="0 0 120 120">
-                <circle class="hover-ring-track" cx="60" cy="60" r="52" />
-                <circle class="hover-ring-fill" id="hoverRingFill" cx="60" cy="60" r="52" />
-              </svg>
-              <span class="hover-ring-pct" id="hoverRingPct">0%</span>
-            </div>
-            <h3 id="hoverHudTitle">Hover smoothly over the food...</h3>
-            <p id="hoverHudSub">Sweep gently from top view to slight side angle.</p>
-          </div>
-
-          <div class="stage-overlay" id="foodAnalyzeOverlay" hidden>
-            <div class="idle-card">
-              <div class="spinner"></div>
-              <p id="foodAnalyzeText">Detecting dishes &amp; estimating portions...</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="hover-upgrade-banner" id="hoverUpgradeBanner" hidden>
-          <div>
-            <strong>Portion depth looked uncertain in a single photo.</strong>
-            <p id="hoverUpgradeReason" class="muted"></p>
-          </div>
-          <button type="button" id="triggerUpgradeHoverBtn" class="btn btn-haldi">Run 2s 3D Hover</button>
-        </div>
-
-        <p class="scan-error-msg" id="scanErrorMsg" hidden></p>
-
-        <div class="scan-results-box" id="scanResultsBox" hidden>
-          <div class="builder-totals-head">
-            <div>
-              <span class="angle-badge" id="scanConfidenceBadge">Portion Confidence</span>
-              <h3 id="scanDishTitle">Scanned Plate</h3>
-            </div>
-            <div class="scan-result-actions">
-              <select id="scanLogSlot" class="meal-slot-select" aria-label="Meal slot">
-                <option value="Breakfast">Breakfast</option>
-                <option value="Lunch" selected>Lunch</option>
-                <option value="Pre/Post-Workout">Pre/Post-Workout</option>
-                <option value="Dinner">Dinner</option>
-              </select>
-              <button type="button" id="logScanToAharBtn" class="btn btn-haldi btn-sm">+ Log to Ahar</button>
-              <button type="button" id="sendScanToBuilderBtn" class="btn btn-ghost btn-sm">Edit in Builder</button>
-              <button type="button" id="saveScanAsFoodBtn" class="btn btn-primary btn-sm">Save Dish</button>
-            </div>
-          </div>
-
-          <div class="macro-grid" id="scanTotalMacros"></div>
-          <div id="scanItemsList" class="builder-items-list" style="margin-top:14px;"></div>
-
-          <div class="micro-section" style="margin-top:18px;">
-            <h4>Estimated Plate Micronutrients</h4>
-            <div class="micro-grid" id="scanTotalMicros"></div>
-          </div>
-        </div>
+        <div id="apiKeyBar"><input type="password" id="geminiKeyInput" /><button type="button" id="saveGeminiKeyBtn"></button></div>
+        <button type="button" id="startFoodCamBtn"></button>
+        <button type="button" id="snapFoodBtn" hidden></button>
+        <button type="button" id="hoverScanBtn" hidden></button>
+        <button type="button" id="stopFoodCamBtn" hidden></button>
+        <input type="file" id="uploadFoodInput" accept="image/*" hidden />
+        <div id="foodCameraStage"><video id="foodWebcam"></video><img id="foodPreviewImg" alt="" hidden /><div id="foodIdleOverlay"></div><div id="hoverHudOverlay" hidden><span id="hoverRingFill"></span><span id="hoverRingPct"></span><span id="hoverHudTitle"></span><span id="hoverHudSub"></span></div><div id="foodAnalyzeOverlay" hidden><span id="foodAnalyzeText"></span></div></div>
+        <div id="hoverUpgradeBanner" hidden><span id="hoverUpgradeReason"></span><button type="button" id="triggerUpgradeHoverBtn"></button></div>
+        <p id="scanErrorMsg" hidden></p>
+        <div id="scanResultsBox" hidden><span id="scanConfidenceBadge"></span><h3 id="scanDishTitle"></h3><select id="scanLogSlot"></select><button type="button" id="logScanToAharBtn"></button><button type="button" id="sendScanToBuilderBtn"></button><button type="button" id="saveScanAsFoodBtn"></button><div id="scanTotalMacros"></div><div id="scanItemsList"></div><div id="scanTotalMicros"></div></div>
       </div>
     </div>
   </div>
@@ -1436,14 +1319,14 @@
 
   <div class="chart-tooltip" id="chartTooltip" hidden></div>
 
-  <!-- ==================== FOCUS SHEET 10: FULL MONTHLY CALENDAR ==================== -->
+  <!-- ==================== FOCUS SHEET 10: HINDU PANCHANG & ACTIVITY CALENDAR ==================== -->
   <div class="sheet-backdrop" id="calendarSheet" aria-hidden="true">
-    <div class="focus-sheet sheet-compact" role="dialog" aria-modal="true" aria-label="Activity Calendar">
+    <div class="focus-sheet sheet-calendar" role="dialog" aria-modal="true" aria-label="Swasthya Hindu Panchang & Calendar">
       <div class="sheet-grab" aria-hidden="true"></div>
       <div class="sheet-head">
         <div>
-          <span class="angle-badge">Logged &amp; Unlogged History</span>
-          <h2 class="sheet-title">Swasthya Calendar</h2>
+          <span class="angle-badge">पञ्चाङ्ग • Sanatan Panchang &amp; Logs</span>
+          <h2 class="sheet-title">Hindu Calendar &amp; Activity</h2>
         </div>
         <button type="button" class="sb-close-btn" data-close-sheet aria-label="Close Calendar">✕</button>
       </div>
@@ -1457,6 +1340,5 @@
   <script type="module" src="./js/physique-3d.js"></script>
   <script type="module" src="./js/ux-motion.js"></script>
   <script type="module" src="./js/health-sync.js"></script>
-  <script type="module" src="./js/workspace-pro.js"></script>
 </body>
 </html>
